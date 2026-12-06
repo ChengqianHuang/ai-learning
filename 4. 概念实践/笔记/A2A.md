@@ -13,8 +13,8 @@ A 团队的 agent 负责查内部文档，B 团队的 agent 负责跑数据处�
 ## 6.1 准备
 
 ```bash
-mkdir -p "6. 概念实践/a2a"
-cd "6. 概念实践/a2a"
+mkdir -p "4. 概念实践/a2a"
+cd "4. 概念实践/a2a"
 python3.14 -m venv .venv
 ```
 

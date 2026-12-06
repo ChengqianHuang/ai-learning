@@ -9,7 +9,7 @@ OpenTelemetry 是厂商中立的观测规范：SDK 在进程内产生 span，OTL
 Python 3.14.7，`opentelemetry-sdk` 1.45.2，`opentelemetry-proto` 1.45.2，protobuf 7.36.2。独立 `.venv`，不碰第 2 章的检索环境和第 6 章的 A2A 环境。
 
 ```bash
-cd "6. 概念实践/otel"
+cd "4. 概念实践/otel"
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
