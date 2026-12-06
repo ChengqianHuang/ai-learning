@@ -1,0 +1,122 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/contract> a owl:Ontology ;
+    rdfs:label "合同与交易凭证域" ;
+    rdfs:comment "合同、发票、物流三类凭证，以及把凭证串成商业过程的记录关系。" .
+
+# ---------- 凭证 ----------
+
+:业务记录 a owl:Class ;
+    rdfs:label "业务记录" ;
+    rdfs:comment "带日期语义、金额语义、参与角色和证据的业务凭证。" .
+
+:合同记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:发票记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:物流记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+# ---------- 参与角色 ----------
+
+:参与角色 a owl:Class ;
+    rdfs:label "参与角色" ;
+    rdfs:comment "同一记录可以有多个参与方，各自带角色名，所以角色单独成节点。" .
+
+:角色主体 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :主体 .
+
+:角色名称 a owl:DatatypeProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "买方、卖方、担保方、被处罚人等。" .
+
+:所属记录 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :业务记录 .
+
+:参与角色集 a owl:ObjectProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range :参与角色 .
+
+# ---------- 记录关系 ----------
+
+:记录关系 a owl:Class ;
+    rdfs:label "记录关系" ;
+    rdfs:comment "凭证之间的时序、对应和同一商业过程关系。" .
+
+:后续诉讼 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:后续执行 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:发票对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:履约对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:凭证佐证 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:同一商业过程 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+# ---------- 属性 ----------
+
+:记录名称 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "记录自己的名称。不复用 :名称，否则记录会被当成 :主体 实例。" .
+
+:记录说明 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "记录描述。不复用 :事由，否则记录会被当成 :事件 实例。" .
+
+:粒度 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "个案、单笔披露、开票批次汇总、履约汇总等，决定这条记录能不能和别的记录逐项比对。" .
+
+:记录日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:日期语义 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "裁判日、披露日、担保起始日、开票日等，同一字段在不同记录里含义不同。" .
+
+:观察日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date ;
+    rdfs:comment "快照截面，区别于记录日期。" .
+
+:期末日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:金额 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:币种 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:金额类型 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "罚款、担保金额、损失赔偿等，金额不能脱离语义比较。" .
+
+:公开文号 a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:comment "处罚决定书编号、案号等，用于外部核验。" .
+
+:记录状态 a owl:DatatypeProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range xsd:string .
+
+:主体范围 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:所属样本公司 a owl:ObjectProperty ;
+    rdfs:range :上市公司 .

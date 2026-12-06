@@ -1,0 +1,87 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/corporate> a owl:Ontology ;
+    rdfs:label "企业关系域" ;
+    rdfs:comment "股权、任职、担保、关联交易。关系具体化为类，携带比例、金额、时间与证据。" .
+
+# ---------- 关系 ----------
+
+:关系 a owl:Class ;
+    rdfs:label "关系" ;
+    rdfs:comment "需要携带比例、金额、时间与证据的关系，建成类而不是二元属性。" .
+
+:股权 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:任职 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:担保 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:关联交易 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+# ---------- 股权 ----------
+
+:持股人 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :主体 .
+
+:被投公司 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :公司 .
+
+:持股比例 a owl:DatatypeProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "0 到 1 之间的小数。" .
+
+:认缴金额 a owl:DatatypeProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal .
+
+# ---------- 任职 ----------
+
+:任职人 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :自然人 .
+
+:任职公司 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :公司 .
+
+:职务 a owl:DatatypeProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range xsd:string .
+
+# ---------- 担保 ----------
+
+:担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:被担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:担保金额 a owl:DatatypeProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range xsd:decimal .
+
+# ---------- 关联交易 ----------
+
+:交易双方 a owl:ObjectProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range :主体 .
+
+:交易金额 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:decimal .
+
+:交易类型 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:string .

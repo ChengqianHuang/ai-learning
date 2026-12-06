@@ -1,0 +1,9 @@
+rdflib==7.6.0
+pyshacl==0.40.2
+owlrl==7.6.2
+networkx==3.7
+fastapi==0.165.2
+uvicorn==0.55.0
+playwright
+pypdf
+sentence-transformers==6.3.0

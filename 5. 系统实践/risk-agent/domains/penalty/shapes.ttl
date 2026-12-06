@@ -1,0 +1,22 @@
+@prefix :  <http://example.org/risk#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:事件Shape a sh:NodeShape ;
+    sh:targetClass :事件 ;
+    sh:property [ sh:path :涉及主体 ; sh:minCount 1 ; sh:class :主体 ;
+                 sh:message "事件必须关联主体" ] ;
+    sh:property [ sh:path :事由 ; sh:minCount 1 ; sh:datatype xsd:string ;
+                 sh:message "事件必须写明事由" ] ;
+    sh:property [ sh:path :来源 ; sh:minCount 1 ; sh:class :证据 ;
+                 sh:message "事件必须挂证据" ] .
+
+# 日期是警告不是违规：真实披露里存在只有案号、没有确切日期的记录。
+:事件日期Shape a sh:NodeShape ;
+    sh:targetClass :事件 ;
+    sh:property [
+        sh:path :事件日期 ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "事件缺发生日期，证据链时间不完整" ;
+    ] .

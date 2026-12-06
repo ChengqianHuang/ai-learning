@@ -1,0 +1,91 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/market> a owl:Ontology ;
+    rdfs:label "行业、业务与证券市场域" .
+
+# ---------- 节点类 ----------
+
+:行业 a owl:Class .
+
+:业务活动 a owl:Class .
+
+:证券 a owl:Class ;
+    rdfs:comment "上市证券。交易代码是文本，保留前导零。" .
+
+:交易所 a owl:Class .
+
+:投资账户 a owl:Class ;
+    rdfs:comment "基金、资管计划、券商账户等持股主体。" .
+
+:政府机构 a owl:Class ;
+    rdfs:subClassOf :主体 ;
+    rdfs:comment "国资委等可作为实际控制人的机构。" .
+
+:名义持有机构 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:匿名股东 a owl:Class ;
+    rdfs:comment "年报以「其他股东」等匿名方式披露的合计。" .
+
+# ---------- 业务关联 ----------
+
+:业务关联 a owl:Class ;
+    rdfs:label "业务关联" ;
+    rdfs:comment "主体与行业、业务、证券、交易所之间的归属关系。" .
+
+:归属行业 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:经营业务 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:发行证券 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:挂牌 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:批准增资 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+# ---------- 属性 ----------
+
+:英文名称 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:注册地址 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:官网 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:anyURI .
+
+:成立口径 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "解释成立日期的语义：整体变更、前身注册、工商登记等。" .
+
+:交易代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:市场代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:证券类型 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "A、H、H人民币柜台、优先股等。" .
+
+:注册地 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:主营业务 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .

@@ -1,0 +1,53 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/penalty> a owl:Ontology ;
+    rdfs:label "处罚与事件域" ;
+    rdfs:comment "带时间点的事实，区别于长期持有的关系。" .
+
+:事件 a owl:Class ;
+    rdfs:label "事件" .
+
+:诉讼 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:行政处罚 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:经营异常 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:舆情事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:执行案件 a owl:Class ;
+    rdfs:subClassOf :事件 ;
+    rdfs:comment "强制执行案件，通常承接诉讼记录。" .
+
+:涉及主体 a owl:ObjectProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range :主体 .
+
+:事件日期 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:date .
+
+:事由 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:涉案金额 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:decimal .
+
+:事件状态 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "审理中、已结案、执行中等。" .
+
+:决定文书 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "案号或处罚决定书编号。" .

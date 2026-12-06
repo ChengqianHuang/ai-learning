@@ -1,0 +1,41 @@
+@prefix :  <http://example.org/risk#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:股权Shape a sh:NodeShape ;
+    sh:targetClass :股权 ;
+    sh:property [ sh:path :持股人 ; sh:minCount 1 ; sh:class :主体 ;
+                 sh:message "股权必须指向持股主体" ] ;
+    sh:property [ sh:path :被投公司 ; sh:minCount 1 ; sh:class :公司 ;
+                 sh:message "股权必须指向被投公司" ] ;
+    sh:property [ sh:path :来源 ; sh:minCount 1 ; sh:class :证据 ;
+                 sh:message "股权必须挂证据" ] ;
+    # 比例口径不止一种，且真实披露里经常只给直接或间接比例，甚至都不给。
+    # 约束改成「有值时必须在 0-1 之间」，不强制存在；缺比例由 :关系说明 标注。
+    sh:property [ sh:path :持股比例 ; sh:datatype xsd:decimal ;
+                  sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path :直接比例 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path :间接比例 ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path :披露所有权 ; sh:datatype xsd:decimal ] .
+
+:任职Shape a sh:NodeShape ;
+    sh:targetClass :任职 ;
+    sh:property [ sh:path :任职人 ; sh:minCount 1 ; sh:class :自然人 ;
+                 sh:message "任职必须指向自然人" ] ;
+    sh:property [ sh:path :任职公司 ; sh:minCount 1 ; sh:class :公司 ;
+                 sh:message "任职必须指向公司" ] ;
+    sh:property [ sh:path :职务 ; sh:minCount 1 ; sh:datatype xsd:string ;
+                 sh:message "任职必须写明职务" ] ;
+    sh:property [ sh:path :来源 ; sh:minCount 1 ; sh:class :证据 ;
+                 sh:message "任职必须挂证据" ] .
+
+:担保Shape a sh:NodeShape ;
+    sh:targetClass :担保 ;
+    sh:property [ sh:path :担保人 ; sh:minCount 1 ; sh:class :主体 ;
+                 sh:message "担保必须写明担保人" ] ;
+    sh:property [ sh:path :被担保人 ; sh:minCount 1 ; sh:class :主体 ;
+                 sh:message "担保必须写明被担保人" ] ;
+    sh:property [ sh:path :担保金额 ; sh:minCount 1 ; sh:datatype xsd:decimal ;
+                 sh:message "担保必须写明金额" ] ;
+    sh:property [ sh:path :来源 ; sh:minCount 1 ; sh:class :证据 ;
+                 sh:message "担保必须挂证据" ] .

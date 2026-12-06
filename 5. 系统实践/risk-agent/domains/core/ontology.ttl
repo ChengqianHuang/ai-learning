@@ -1,0 +1,211 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk> a owl:Ontology ;
+    rdfs:label "企业风险情报本体" ;
+    rdfs:comment "按领域拆成模块，此文件只放跨域共用的主体、证据、动作与审计。" ;
+    owl:versionInfo "0.2.0" ;
+    owl:imports <http://example.org/risk/corporate> ,
+                <http://example.org/risk/penalty> .
+
+# ---------- 主体 ----------
+
+:主体 a owl:Class ;
+    rdfs:label "主体" ;
+    rdfs:comment "可以持有权益、承担义务的实体。" .
+
+:公司 a owl:Class ;
+    rdfs:subClassOf :主体 .
+
+:上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:非上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:分支机构 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:自然人 a owl:Class ;
+    rdfs:subClassOf :主体 .
+
+:名称 a owl:DatatypeProperty ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string .
+
+:统一社会信用代码 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "公司的唯一标识，优先于名称用于实体对齐。" .
+
+:注册资本 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:decimal .
+
+:成立日期 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:date .
+
+:经营状态 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:姓名 a owl:DatatypeProperty ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string .
+
+:证件标识 a owl:DatatypeProperty ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "脱敏后的身份标识，用于消歧，不存完整证件号。" .
+
+:别名 a owl:DatatypeProperty ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "简称、品牌名，用于实体对齐。" .
+
+:曾用名 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+# ---------- 实体等价 ----------
+
+:同一主体 a owl:ObjectProperty ;
+    rdfs:label "同一主体" ;
+    rdfs:comment "两个 IRI 指同一实体。只由人工确认后写入，不做自动合并。" .
+
+:确认人 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:确认日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:对齐依据 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+# ---------- 证据 ----------
+
+:证据 a owl:Class ;
+    rdfs:label "证据" ;
+    rdfs:comment "一条断言的出处：哪份文档、哪个位置、何时取得。" .
+
+:来源 a owl:ObjectProperty ;
+    rdfs:range :证据 ;
+    rdfs:comment "任何一条断言都应挂证据，否则无法回溯。" .
+
+:文档标题 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:文档位置 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:取得日期 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:date .
+
+:来源链接 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:anyURI .
+
+:生效日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:失效日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date ;
+    rdfs:comment "为空表示仍在生效。" .
+
+# ---------- 动作 ----------
+
+:动作 a owl:Class ;
+    rdfs:label "动作" ;
+    rdfs:comment "受控的业务动作，带风险等级、所需角色和确认要求。" .
+
+:标记风险 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:发起核查 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:通知责任人 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:请求复核 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:动作名称 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:风险等级 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:需人工确认 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:boolean .
+
+:允许角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:目标实体 a owl:ObjectProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range :主体 .
+
+:动作理由 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+# 审批流转。低风险动作落地时状态直接是 approved；需确认动作先 pending，
+# 由审批人改成 approved 或 denied。审批人不由模型指定。
+:审批状态 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "pending / approved / denied 三态之一。" .
+
+:发起角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:发起时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批人 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批备注 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+# ---------- 审计 ----------
+
+:审计记录 a owl:Class ;
+    rdfs:label "审计记录" ;
+    rdfs:comment "每次动作执行留一条，不随图谱重建丢失。" .
+
+:操作人 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .
+
+:操作时间 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:dateTime .
+
+:执行动作 a owl:ObjectProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range :动作 .
+
+:执行结果 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .

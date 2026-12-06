@@ -1,0 +1,44 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/risk> a owl:Ontology ;
+    rdfs:label "风险信号域" ;
+    rdfs:comment "规则产出的信号。信号必须能回溯到产生它的规则和依据记录。" .
+
+:风险信号 a owl:Class ;
+    rdfs:label "风险信号" .
+
+:信号主体 a owl:ObjectProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range :主体 ;
+    rdfs:comment "信号归到哪个主体上，通常是被调查公司。" .
+
+:信号类型 a owl:DatatypeProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "易变枚举，用字符串而非类。" .
+
+:信号等级 a owl:DatatypeProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "高、中、低。" .
+
+:信号描述 a owl:DatatypeProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range xsd:string .
+
+:产生规则 a owl:DatatypeProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "规则 id，用于追溯和关闭单条规则。" .
+
+:信号依据 a owl:ObjectProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:range :业务记录 ;
+    rdfs:comment "支撑该信号的凭证记录。" .
+
+:信号依据主体 a owl:ObjectProperty ;
+    rdfs:domain :风险信号 ;
+    rdfs:comment "支撑该信号的其它主体，如关联方。" .

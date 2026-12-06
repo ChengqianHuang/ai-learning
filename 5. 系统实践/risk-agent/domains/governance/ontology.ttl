@@ -1,0 +1,93 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/governance> a owl:Ontology ;
+    rdfs:label "股权与治理域" ;
+    rdfs:comment "区分名义持有、实际控制、控股股东、代持、合并范围。这些是不同断言，不能合并成一个「持股」。" .
+
+# ---------- 股权细分 ----------
+
+:披露持股 a owl:Class ;
+    rdfs:subClassOf :股权 ;
+    rdfs:label "披露持股" ;
+    rdfs:comment "年报表列披露的股东持股，含名义持有人整行。" .
+
+:名义持有 a owl:Class ;
+    rdfs:subClassOf :股权 ;
+    rdfs:label "名义持有" ;
+    rdfs:comment "托管机构或名义登记机构代持，穿透时不能直接当实际权益。" .
+
+:间接持股 a owl:Class ;
+    rdfs:subClassOf :股权 ;
+    rdfs:label "间接持股" .
+
+:纳入合并 a owl:Class ;
+    rdfs:subClassOf :股权 ;
+    rdfs:label "纳入合并" ;
+    rdfs:comment "合并报表范围，和持股比例不是同一件事：51% 也可能不合并。" .
+
+:非合并权益 a owl:Class ;
+    rdfs:subClassOf :股权 ;
+    rdfs:label "非合并权益" .
+
+# ---------- 治理关系 ----------
+
+:治理关系 a owl:Class ;
+    rdfs:label "治理关系" ;
+    rdfs:comment "身份与控制关系，不是持股比例关系。" .
+
+:控股股东 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:实际控制人 a owl:Class ;
+    rdfs:subClassOf :治理关系 ;
+    rdfs:comment "可以是自然人、政府机构或企业。" .
+
+:法定代表人 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:董事长 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:控制状态 a owl:Class ;
+    rdfs:subClassOf :治理关系 ;
+    rdfs:comment "年报明确披露的控制状态，用于承载「无控股股东」这类否定断言。" .
+
+# ---------- 关系属性 ----------
+
+:关系起点 a owl:ObjectProperty ;
+    rdfs:comment "非股权、非任职类关系的起点：业务归属、证券、控制状态等。" .
+
+:关系终点 a owl:ObjectProperty ;
+    rdfs:comment "对应关系的终点。" .
+
+:股数 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:占总股本比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "0 到 1。" .
+
+:直接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:间接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:披露所有权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:表决权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:观察日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date ;
+    rdfs:comment "快照截面，区别于生效日期。" .
+
+:关系类型 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:关系说明 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .

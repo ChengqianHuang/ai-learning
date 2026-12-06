@@ -1,0 +1,41 @@
+@prefix :  <http://example.org/risk#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# 跨域共用的约束。缺必填项或越界，在校验阶段拦下，不等到生成报告才发现。
+
+:公司Shape a sh:NodeShape ;
+    sh:targetClass :公司 ;
+    sh:property [
+        sh:path :名称 ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "公司必须有名称" ;
+    ] ;
+    sh:property [
+        sh:path :统一社会信用代码 ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[0-9A-HJ-NPQRTUWXY]{18}$" ;
+        sh:message "统一社会信用代码必须是 18 位，且不含 I、O、Z、S、V" ;
+    ] .
+
+:证据Shape a sh:NodeShape ;
+    sh:targetClass :证据 ;
+    sh:property [ sh:path :文档标题 ; sh:minCount 1 ; sh:datatype xsd:string ;
+                 sh:message "证据必须写明文档标题" ] ;
+    sh:property [ sh:path :文档位置 ; sh:minCount 1 ; sh:datatype xsd:string ;
+                 sh:message "证据必须写明文档位置" ] ;
+    sh:property [ sh:path :取得日期 ; sh:minCount 1 ; sh:datatype xsd:date ;
+                 sh:message "证据必须写明取得日期" ] .
+
+:动作Shape a sh:NodeShape ;
+    sh:targetClass :动作 ;
+    sh:property [ sh:path :动作名称 ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [
+        sh:path :审批状态 ;
+        sh:in ( "pending" "approved" "denied" ) ;
+        sh:comment "流转只能在三态之间，避免出现半执行状态。" ;
+    ] ;
+    sh:property [ sh:path :风险等级 ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path :需人工确认 ; sh:minCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path :允许角色 ; sh:minCount 1 ; sh:datatype xsd:string ] .

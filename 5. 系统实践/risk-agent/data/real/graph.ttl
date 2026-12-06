@@ -1,0 +1,1483 @@
+@prefix : <http://example.org/risk#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk> a owl:Ontology ;
+    rdfs:label "企业风险情报本体" ;
+    rdfs:comment "按领域拆成模块，此文件只放跨域共用的主体、证据、动作与审计。" ;
+    owl:imports <http://example.org/risk/corporate>,
+        <http://example.org/risk/penalty> ;
+    owl:versionInfo "0.2.0" .
+
+:业务活动 a owl:Class .
+
+:主体范围 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:主营业务 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:事件事实 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:事件日期 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:date .
+
+:事件状态 a owl:DatatypeProperty ;
+    rdfs:comment "审理中、已结案、执行中等。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:事件类型 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:事由 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:交易代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:交易双方 a owl:ObjectProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range :主体 .
+
+:交易所 a owl:Class .
+
+:交易类型 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:string .
+
+:交易金额 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:decimal .
+
+:任职人 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :自然人 .
+
+:任职公司 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :公司 .
+
+:允许角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:公告日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:公开文号 a owl:DatatypeProperty ;
+    rdfs:comment "处罚决定书编号、案号等，用于外部核验。" ;
+    rdfs:range xsd:string .
+
+:关系类型 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:关系终点 a owl:ObjectProperty ;
+    rdfs:comment "对应关系的终点。" .
+
+:关系说明 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:关系起点 a owl:ObjectProperty ;
+    rdfs:comment "非股权、非任职类关系的起点：业务归属、证券、控制状态等。" .
+
+:决定文书 a owl:DatatypeProperty ;
+    rdfs:comment "案号或处罚决定书编号。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:决议日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:凭证佐证 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:分支机构 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:别名 a owl:DatatypeProperty ;
+    rdfs:comment "简称、品牌名，用于实体对齐。" ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string .
+
+:动作名称 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:动作理由 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:匿名股东 a owl:Class ;
+    rdfs:comment "年报以「其他股东」等匿名方式披露的合计。" .
+
+:占总股本比例 a owl:DatatypeProperty ;
+    rdfs:comment "0 到 1。" ;
+    rdfs:range xsd:decimal .
+
+:原文单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:原文数值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:参与对象 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:参与角色集 a owl:ObjectProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range :参与角色 .
+
+:发票对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:发票记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:发行证券 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:发起时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:发起核查 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:发起角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:取得日期 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:date .
+
+:合同记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:同一主体 a owl:ObjectProperty ;
+    rdfs:label "同一主体" ;
+    rdfs:comment "两个 IRI 指同一实体。只由人工确认后写入，不做自动合并。" .
+
+:同一商业过程 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:名义持有 a owl:Class ;
+    rdfs:label "名义持有" ;
+    rdfs:comment "托管机构或名义登记机构代持，穿透时不能直接当实际权益。" ;
+    rdfs:subClassOf :股权 .
+
+:名义持有机构 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:名称 a owl:DatatypeProperty ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string .
+
+:后续执行 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:后续诉讼 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:失效日期 a owl:DatatypeProperty ;
+    rdfs:comment "为空表示仍在生效。" ;
+    rdfs:range xsd:date .
+
+:姓名 a owl:DatatypeProperty ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string .
+
+:官网 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:anyURI .
+
+:实际控制人 a owl:Class ;
+    rdfs:comment "可以是自然人、政府机构或企业。" ;
+    rdfs:subClassOf :治理关系 .
+
+:审批人 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批备注 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批状态 a owl:DatatypeProperty ;
+    rdfs:comment "pending / approved / denied 三态之一。" ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:对齐依据 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:履约对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:币种 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:市场代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:归属行业 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:成立口径 a owl:DatatypeProperty ;
+    rdfs:comment "解释成立日期的语义：整体变更、前身注册、工商登记等。" ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:成立日期 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:date .
+
+:所属样本公司 a owl:ObjectProperty ;
+    rdfs:range :上市公司 .
+
+:所属记录 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :业务记录 .
+
+:执行动作 a owl:ObjectProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range :动作 .
+
+:执行案件 a owl:Class ;
+    rdfs:comment "强制执行案件，通常承接诉讼记录。" ;
+    rdfs:subClassOf :事件 .
+
+:执行结果 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .
+
+:批准增资 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:投资账户 a owl:Class ;
+    rdfs:comment "基金、资管计划、券商账户等持股主体。" .
+
+:报告年度 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:integer .
+
+:披露所有权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:担保金额 a owl:DatatypeProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range xsd:decimal .
+
+:持股_131458400 a :披露持股 ;
+    :持股人 :holder_5464615343 ;
+    :持股比例 0.1304 ;
+    :来源 :证据_5428426505 ;
+    :被投公司 :real_C03 .
+
+:持股_1484244558 a :披露持股 ;
+    :持股人 :holder_3461328189 ;
+    :持股比例 0.0374 ;
+    :来源 :证据_186915048 ;
+    :被投公司 :real_C03 .
+
+:持股_1546247670 a :披露持股 ;
+    :持股人 :holder_3062993242 ;
+    :持股比例 0.0062 ;
+    :来源 :证据_7021958175 ;
+    :被投公司 :real_C01 .
+
+:持股_1715312563 a :披露持股 ;
+    :持股人 :holder_5649299909 ;
+    :持股比例 0.0095 ;
+    :来源 :证据_241380964 ;
+    :被投公司 :real_C01 .
+
+:持股_1867337376 a :披露持股 ;
+    :持股人 :holder_4956654545 ;
+    :持股比例 0.0455 ;
+    :来源 :证据_1264992760 ;
+    :被投公司 :real_C03 .
+
+:持股_1906925744 a :披露持股 ;
+    :持股人 :holder_3864678682 ;
+    :持股比例 0.0305 ;
+    :来源 :证据_845968528 ;
+    :被投公司 :real_C01 .
+
+:持股_1990404942 a :披露持股 ;
+    :持股人 :holder_5649299909 ;
+    :持股比例 0.0032 ;
+    :来源 :证据_501361804 ;
+    :被投公司 :real_C02 .
+
+:持股_2013204699 a :披露持股 ;
+    :持股人 :holder_6184681615 ;
+    :持股比例 0.0443 ;
+    :来源 :证据_3362468648 ;
+    :被投公司 :real_C03 .
+
+:持股_2121726336 a :披露持股 ;
+    :持股人 :holder_2097783612 ;
+    :持股比例 0.6951999999999999 ;
+    :来源 :证据_9343294143 ;
+    :被投公司 :real_C02 .
+
+:持股_2281723919 a :披露持股 ;
+    :持股人 :holder_8989695746 ;
+    :持股比例 0.0046 ;
+    :来源 :证据_2338543523 ;
+    :被投公司 :real_C02 .
+
+:持股_2512878735 a :披露持股 ;
+    :持股人 :holder_6184681615 ;
+    :持股比例 0.0216 ;
+    :来源 :证据_7207655878 ;
+    :被投公司 :real_C01 .
+
+:持股_3518938718 a :披露持股 ;
+    :持股人 :holder_5542769755 ;
+    :持股比例 0.18059999999999998 ;
+    :来源 :证据_3218253591 ;
+    :被投公司 :real_C03 .
+
+:持股_415347637 a :披露持股 ;
+    :持股人 :holder_4017998536 ;
+    :持股比例 0.5770000000000001 ;
+    :来源 :证据_9250486331 ;
+    :被投公司 :real_C01 .
+
+:持股_4249699517 a :披露持股 ;
+    :持股人 :holder_7690742347 ;
+    :持股比例 0.044800000000000006 ;
+    :来源 :证据_7430621077 ;
+    :被投公司 :real_C03 .
+
+:持股_4250089846 a :披露持股 ;
+    :持股人 :holder_780707006 ;
+    :持股比例 0.0085 ;
+    :来源 :证据_4598233351 ;
+    :被投公司 :real_C01 .
+
+:持股_5235442251 a :披露持股 ;
+    :持股人 :holder_3864678682 ;
+    :持股比例 0.0208 ;
+    :来源 :证据_6069151790 ;
+    :被投公司 :real_C03 .
+
+:持股_5769785421 a :披露持股 ;
+    :持股人 :holder_6184681615 ;
+    :持股比例 0.0052 ;
+    :来源 :证据_8557108662 ;
+    :被投公司 :real_C02 .
+
+:持股_7276163171 a :披露持股 ;
+    :持股人 :holder_2079344782 ;
+    :持股比例 0.062400000000000004 ;
+    :来源 :证据_9051154910 ;
+    :被投公司 :real_C03 .
+
+:持股_7305657711 a :披露持股 ;
+    :持股人 :holder_5263255453 ;
+    :持股比例 0.005 ;
+    :来源 :证据_8650403885 ;
+    :被投公司 :real_C01 .
+
+:持股_7315582295 a :披露持股 ;
+    :持股人 :holder_9998570380 ;
+    :持股比例 0.0141 ;
+    :来源 :证据_5588657139 ;
+    :被投公司 :real_C01 .
+
+:持股_784637332 a :披露持股 ;
+    :持股人 :holder_9998570380 ;
+    :持股比例 0.0053 ;
+    :来源 :证据_4475541102 ;
+    :被投公司 :real_C02 .
+
+:持股_7916035142 a :披露持股 ;
+    :持股人 :holder_8153714308 ;
+    :持股比例 0.1696 ;
+    :来源 :证据_3552513703 ;
+    :被投公司 :real_C02 .
+
+:持股_8198655683 a :披露持股 ;
+    :持股人 :holder_780707006 ;
+    :持股比例 0.0028000000000000004 ;
+    :来源 :证据_8095432296 ;
+    :被投公司 :real_C02 .
+
+:持股_8335926397 a :披露持股 ;
+    :持股人 :holder_5053987291 ;
+    :持股比例 0.0026 ;
+    :来源 :证据_1983014969 ;
+    :被投公司 :real_C02 .
+
+:持股_8473401606 a :披露持股 ;
+    :持股人 :holder_3864678682 ;
+    :持股比例 0.029900000000000003 ;
+    :来源 :证据_1276380743 ;
+    :被投公司 :real_C02 .
+
+:持股_8780081317 a :披露持股 ;
+    :持股人 :holder_2795860767 ;
+    :持股比例 0.003 ;
+    :来源 :证据_5137762 ;
+    :被投公司 :real_C02 .
+
+:持股_9489444712 a :披露持股 ;
+    :持股人 :holder_2795860767 ;
+    :持股比例 0.0096 ;
+    :来源 :证据_3455056847 ;
+    :被投公司 :real_C01 .
+
+:持股_949099031 a :披露持股 ;
+    :持股人 :holder_4745250711 ;
+    :持股比例 0.0276 ;
+    :来源 :证据_2222898264 ;
+    :被投公司 :real_C03 .
+
+:持股_9569046637 a :披露持股 ;
+    :持股人 :holder_6282779497 ;
+    :持股比例 0.0499 ;
+    :来源 :证据_2834591965 ;
+    :被投公司 :real_C03 .
+
+:持股_9800934979 a :披露持股 ;
+    :持股人 :holder_3530146122 ;
+    :持股比例 0.0046 ;
+    :来源 :证据_3329571920 ;
+    :被投公司 :real_C01 .
+
+:持股人 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :主体 .
+
+:持股比例 a owl:DatatypeProperty ;
+    rdfs:comment "0 到 1 之间的小数。" ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal .
+
+:挂牌 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:指标主体 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :主体 .
+
+:指标名称 a owl:DatatypeProperty ;
+    rdfs:domain :指标 ;
+    rdfs:range xsd:string .
+
+:控制状态 a owl:Class ;
+    rdfs:comment "年报明确披露的控制状态，用于承载「无控股股东」这类否定断言。" ;
+    rdfs:subClassOf :治理关系 .
+
+:控股股东 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:操作人 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .
+
+:操作时间 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:dateTime .
+
+:政府机构 a owl:Class ;
+    rdfs:comment "国资委等可作为实际控制人的机构。" ;
+    rdfs:subClassOf :主体 .
+
+:文档位置 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:文档标题 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:日期语义 a owl:DatatypeProperty ;
+    rdfs:comment "裁判日、披露日、担保起始日、开票日等，同一字段在不同记录里含义不同。" ;
+    rdfs:range xsd:string .
+
+:曾用名 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:期末日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:来源 a owl:ObjectProperty ;
+    rdfs:comment "任何一条断言都应挂证据，否则无法回溯。" ;
+    rdfs:range :证据 .
+
+:来源链接 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:anyURI .
+
+:标准值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:标准单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:标记风险 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:法定代表人 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:注册地 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:注册地址 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:注册资本 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:decimal .
+
+:涉及主体 a owl:ObjectProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range :主体 .
+
+:涉案金额 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:decimal .
+
+:物流记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:生效日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:目标实体 a owl:ObjectProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range :主体 .
+
+:直接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:确认人 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:确认日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:粒度 a owl:DatatypeProperty ;
+    rdfs:comment "个案、单笔披露、开票批次汇总、履约汇总等，决定这条记录能不能和别的记录逐项比对。" ;
+    rdfs:range xsd:string .
+
+:纳入合并 a owl:Class ;
+    rdfs:label "纳入合并" ;
+    rdfs:comment "合并报表范围，和持股比例不是同一件事：51% 也可能不合并。" ;
+    rdfs:subClassOf :股权 .
+
+:经营业务 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:经营异常 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:经营状态 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:统一社会信用代码 a owl:DatatypeProperty ;
+    rdfs:comment "公司的唯一标识，优先于名称用于实体对齐。" ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:职务 a owl:DatatypeProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range xsd:string .
+
+:股数 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:舆情事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:英文名称 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:范围名称 a owl:DatatypeProperty ;
+    rdfs:domain :统计范围 ;
+    rdfs:range xsd:string .
+
+:董事长 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:行业 a owl:Class .
+
+:行政处罚 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:表决权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:被投公司 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :公司 .
+
+:被担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:观察日期 a owl:DatatypeProperty ;
+    rdfs:comment "快照截面，区别于生效日期。",
+        "快照截面，区别于记录日期。" ;
+    rdfs:range xsd:date .
+
+:观测_044ae9b5d247 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 "NaN"^^xsd:decimal ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_5cacdb879f29 ;
+    :标准值 "NaN"^^xsd:decimal ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_99336c8b03c0 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_06ff2997bfa3 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 373646000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_6c2d34b3ccd1 ;
+    :标准值 373646000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_85ee10e3f74d ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_071cf8871eaf a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 1206078662000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_dcf85de1f10a ;
+    :标准值 1206078662000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_33316830d382 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_18ef480ae480 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 494172447000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_edacb1bbd244 ;
+    :标准值 494172447000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_1c879e222784 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_264bd8be106a a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 192458000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_dcf85de1f10a ;
+    :标准值 192458000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_33316830d382 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_2cebb0d1232b a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 509573609000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_2e6a4613dbcd ;
+    :标准值 509573609000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_0e03a0ab4121 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_3a7fe8ff8974 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 264852000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_71ebfebc8459 ;
+    :标准值 264852000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_ad2fa7cecc50 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_4cde235f6944 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 296031000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_71ebfebc8459 ;
+    :标准值 296031000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_ad2fa7cecc50 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_50af9073b053 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 1335711672000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_71ebfebc8459 ;
+    :标准值 1335711672000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_ad2fa7cecc50 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_5715444111f7 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 117152000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_0ff010e0507e ;
+    :标准值 117152000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_9ac1b3a316d7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_5dfa75b3afe8 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 3709298693000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_7444bc19569e ;
+    :标准值 3709298693000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_f1719f14eaf7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_65ea78dc51ae a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 133174000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_b99742a0f376 ;
+    :标准值 133174000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_6386354dbe90 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_6794219a775a a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 794679020000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_5cacdb879f29 ;
+    :标准值 794679020000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_99336c8b03c0 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_6a21f3b32a7e a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 -45393152000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_e2a869c61a32 ;
+    :标准值 -45393152000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_3ac463b8b09b ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_9ca5dbfd8cb6 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 92700000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_e2a869c61a32 ;
+    :标准值 92700000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_3ac463b8b09b ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_9d5a53722098 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 13760456000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_7444bc19569e ;
+    :标准值 13760456000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_f1719f14eaf7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_bd87c1bbc00a a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 17811000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_5cacdb879f29 ;
+    :标准值 17811000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_99336c8b03c0 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_c380dc72fa06 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 444569000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_2e6a4613dbcd ;
+    :标准值 444569000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_0e03a0ab4121 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_c4ddd03211fe a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 12369990000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_6c2d34b3ccd1 ;
+    :标准值 12369990000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_85ee10e3f74d ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_c601bb085e38 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 146188000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_e2a869c61a32 ;
+    :标准值 146188000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_3ac463b8b09b ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_cb8dfd94979a a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 54555000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_0ff010e0507e ;
+    :标准值 54555000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_9ac1b3a316d7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_ddbdb2b953cd a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 19950000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_edacb1bbd244 ;
+    :标准值 19950000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_1c879e222784 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_de03b7624731 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 "NaN"^^xsd:decimal ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C03 ;
+    :来源 :证据_edacb1bbd244 ;
+    :标准值 "NaN"^^xsd:decimal ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_1c879e222784 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_e3ea18709bee a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 915140000000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C02 ;
+    :来源 :证据_7444bc19569e ;
+    :标准值 915140000000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_f1719f14eaf7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_ebb2ca7fe7e6 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 37789317000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_0ff010e0507e ;
+    :标准值 37789317000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_9ac1b3a316d7 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_ef30d6ae2292 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 367765468000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_b99742a0f376 ;
+    :标准值 367765468000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_6386354dbe90 ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测_fd28d6efb8c1 a :指标观测 ;
+    :原文单位 "元" ;
+    :原文数值 2858134936000.0 ;
+    :报告年度 "2026" ;
+    :指标主体 :real_C01 ;
+    :来源 :证据_6c2d34b3ccd1 ;
+    :标准值 2858134936000.0 ;
+    :标准单位 "人民币元" ;
+    :观察日期 "2026-09-30" ;
+    :观测指标 :指标_85ee10e3f74d ;
+    :观测范围 :范围_e5badf90e74b .
+
+:观测指标 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :指标 .
+
+:观测范围 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :统计范围 .
+
+:角色主体 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :主体 .
+
+:角色名称 a owl:DatatypeProperty ;
+    rdfs:comment "买方、卖方、担保方、被处罚人等。" ;
+    rdfs:domain :参与角色 ;
+    rdfs:range xsd:string .
+
+:认缴金额 a owl:DatatypeProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal .
+
+:记录名称 a owl:DatatypeProperty ;
+    rdfs:comment "记录自己的名称。不复用 :名称，否则记录会被当成 :主体 实例。" ;
+    rdfs:range xsd:string .
+
+:记录日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:记录状态 a owl:DatatypeProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range xsd:string .
+
+:记录说明 a owl:DatatypeProperty ;
+    rdfs:comment "记录描述。不复用 :事由，否则记录会被当成 :事件 实例。" ;
+    rdfs:range xsd:string .
+
+:证件标识 a owl:DatatypeProperty ;
+    rdfs:comment "脱敏后的身份标识，用于消歧，不存完整证件号。" ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string .
+
+:证券类型 a owl:DatatypeProperty ;
+    rdfs:comment "A、H、H人民币柜台、优先股等。" ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:诉讼 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:请求复核 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:通知责任人 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:金额 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:金额类型 a owl:DatatypeProperty ;
+    rdfs:comment "罚款、担保金额、损失赔偿等，金额不能脱离语义比较。" ;
+    rdfs:range xsd:string .
+
+:间接持股 a owl:Class ;
+    rdfs:label "间接持股" ;
+    rdfs:subClassOf :股权 .
+
+:间接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:需人工确认 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:boolean .
+
+:非上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:非合并权益 a owl:Class ;
+    rdfs:label "非合并权益" ;
+    rdfs:subClassOf :股权 .
+
+:风险等级 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+<http://example.org/risk/contract> a owl:Ontology ;
+    rdfs:label "合同与交易凭证域" ;
+    rdfs:comment "合同、发票、物流三类凭证，以及把凭证串成商业过程的记录关系。" .
+
+<http://example.org/risk/governance> a owl:Ontology ;
+    rdfs:label "股权与治理域" ;
+    rdfs:comment "区分名义持有、实际控制、控股股东、代持、合并范围。这些是不同断言，不能合并成一个「持股」。" .
+
+<http://example.org/risk/market> a owl:Ontology ;
+    rdfs:label "行业、业务与证券市场域" .
+
+<http://example.org/risk/metric> a owl:Ontology ;
+    rdfs:label "指标观测域" ;
+    rdfs:comment "指标建成独立观测记录，带年度、口径、原文数值和证据，不挂成实体上的字面量。" .
+
+:holder_2079344782 a :主体 ;
+    :名称 "中国远洋运输有限公司" .
+
+:holder_2097783612 a :主体 ;
+    :名称 "国家能源投资集团有限责任公司" .
+
+:holder_3062993242 a :主体 ;
+    :名称 "中国建设银行股份有限公司-易方达沪深300交易型开放式指数发起式证券投资基金" .
+
+:holder_3461328189 a :主体 ;
+    :名称 "深圳市楚源投资发展有限公司" .
+
+:holder_3530146122 a :主体 ;
+    :名称 "中国工商银行股份有限公司-华夏沪深300交易型开放式指数证券投资基金" .
+
+:holder_4017998536 a :主体 ;
+    :名称 "中国建筑集团有限公司" .
+
+:holder_4745250711 a :主体 ;
+    :名称 "中远海运(广州)有限公司" .
+
+:holder_4956654545 a :主体 ;
+    :名称 "招商局金融控股有限公司" .
+
+:holder_5053987291 a :主体 ;
+    :名称 "国丰兴华(北京)私募基金管理有限公司-国丰兴华鸿鹄志远二期私募证券投资基金" .
+
+:holder_5263255453 a :主体 ;
+    :名称 "全国社保基金四一三组合" .
+
+:holder_5464615343 a :主体 ;
+    :名称 "招商局轮船有限公司" .
+
+:holder_5542769755 a :主体 ;
+    :名称 "香港中央结算(代理人)有限公司" .
+
+:holder_6282779497 a :主体 ;
+    :名称 "深圳市晏清投资发展有限公司" .
+
+:holder_7690742347 a :主体 ;
+    :名称 "和谐健康保险股份有限公司-传统-普通保险产品" .
+
+:holder_8153714308 a :主体 ;
+    :名称 "HKSCC NOMINEES LIMITED" .
+
+:holder_8989695746 a :主体 ;
+    :名称 "国新投资有限公司" .
+
+:上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:证据_1264992760 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 5 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_1276380743 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 3 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_186915048 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 8 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_1983014969 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 10 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_2222898264 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 9 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_2338543523 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 6 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_241380964 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 6 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_2834591965 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 4 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_3218253591 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 1 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_3329571920 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 10 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_3362468648 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 7 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_3455056847 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 5 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_3552513703 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 2 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_4475541102 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 4 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_4598233351 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 7 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_501361804 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 7 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_5137762 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 8 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_5428426505 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 2 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_5588657139 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 4 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_6069151790 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 10 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_7021958175 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 8 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_7207655878 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 3 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_7430621077 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 6 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_8095432296 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 9 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_845968528 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 2 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_8557108662 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 5 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_8650403885 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 9 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_9051154910 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 3 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_9250486331 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 1 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+:证据_9343294143 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "2025-09-30 第 1 名" ;
+    :文档标题 "东方财富·十大流通股东" .
+
+<http://example.org/risk/corporate> a owl:Ontology ;
+    rdfs:label "企业关系域" ;
+    rdfs:comment "股权、任职、担保、关联交易。关系具体化为类，携带比例、金额、时间与证据。" .
+
+<http://example.org/risk/penalty> a owl:Ontology ;
+    rdfs:label "处罚与事件域" ;
+    rdfs:comment "带时间点的事实，区别于长期持有的关系。" .
+
+:holder_2795860767 a :主体 ;
+    :名称 "中国人寿保险股份有限公司-传统-普通保险产品-005L-CT001沪" .
+
+:holder_5649299909 a :主体 ;
+    :名称 "中国工商银行-上证50交易型开放式指数证券投资基金" .
+
+:holder_780707006 a :主体 ;
+    :名称 "中国工商银行股份有限公司-华泰柏瑞沪深300交易型开放式指数证券投资基金" .
+
+:holder_9998570380 a :主体 ;
+    :名称 "中央汇金资产管理有限责任公司" .
+
+:指标_0e03a0ab4121 a :指标 ;
+    :指标名称 "归属于母公司股东权益合计" .
+
+:指标_33316830d382 a :指标 ;
+    :指标名称 "营业成本" .
+
+:指标_6386354dbe90 a :指标 ;
+    :指标名称 "货币资金" .
+
+:证据_2e6a4613dbcd a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:证据_b99742a0f376 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:证据_dcf85de1f10a a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·利润表" .
+
+:holder_3864678682 a :主体 ;
+    :名称 "中国证券金融股份有限公司" .
+
+:holder_6184681615 a :主体 ;
+    :名称 "香港中央结算有限公司" .
+
+:任职 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:关联交易 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:担保 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:指标_1c879e222784 a :指标 ;
+    :指标名称 "应收账款" .
+
+:指标_3ac463b8b09b a :指标 ;
+    :指标名称 "经营活动产生的现金流量净额" .
+
+:指标_85ee10e3f74d a :指标 ;
+    :指标名称 "负债合计" .
+
+:指标_99336c8b03c0 a :指标 ;
+    :指标名称 "存货" .
+
+:指标_9ac1b3a316d7 a :指标 ;
+    :指标名称 "净利润" .
+
+:指标_ad2fa7cecc50 a :指标 ;
+    :指标名称 "营业收入" .
+
+:指标_f1719f14eaf7 a :指标 ;
+    :指标名称 "资产总计" .
+
+:统计范围 a owl:Class ;
+    rdfs:comment "合并、母公司、集团含派遣等口径。" .
+
+:自然人 a owl:Class ;
+    rdfs:subClassOf :主体 .
+
+:证券 a owl:Class ;
+    rdfs:comment "上市证券。交易代码是文本，保留前导零。" .
+
+:证据_0ff010e0507e a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·利润表" .
+
+:证据_5cacdb879f29 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:证据_6c2d34b3ccd1 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:证据_71ebfebc8459 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·利润表" .
+
+:证据_7444bc19569e a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:证据_e2a869c61a32 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·现金流量表" .
+
+:证据_edacb1bbd244 a :证据 ;
+    :取得日期 "2026-12-06" ;
+    :文档位置 "报告期 2026-09-30 第 1 行" ;
+    :文档标题 "新浪财经·资产负债表" .
+
+:关系 a owl:Class ;
+    rdfs:label "关系" ;
+    rdfs:comment "需要携带比例、金额、时间与证据的关系，建成类而不是二元属性。" .
+
+:参与角色 a owl:Class ;
+    rdfs:label "参与角色" ;
+    rdfs:comment "同一记录可以有多个参与方，各自带角色名，所以角色单独成节点。" .
+
+:审计记录 a owl:Class ;
+    rdfs:label "审计记录" ;
+    rdfs:comment "每次动作执行留一条，不随图谱重建丢失。" .
+
+:业务关联 a owl:Class ;
+    rdfs:label "业务关联" ;
+    rdfs:comment "主体与行业、业务、证券、交易所之间的归属关系。" .
+
+:企业事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:治理关系 a owl:Class ;
+    rdfs:label "治理关系" ;
+    rdfs:comment "身份与控制关系，不是持股比例关系。" .
+
+:业务记录 a owl:Class ;
+    rdfs:label "业务记录" ;
+    rdfs:comment "带日期语义、金额语义、参与角色和证据的业务凭证。" .
+
+:记录关系 a owl:Class ;
+    rdfs:label "记录关系" ;
+    rdfs:comment "凭证之间的时序、对应和同一商业过程关系。" .
+
+:股权 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:事件 a owl:Class ;
+    rdfs:label "事件" .
+
+:指标 a owl:Class ;
+    rdfs:comment "指标是易变枚举，建成个体而非属性名。" .
+
+:公司 a owl:Class ;
+    rdfs:subClassOf :主体 .
+
+:real_C03 a :主体 ;
+    :名称 "招商银行" ;
+    :股票代码 "600036" .
+
+:动作 a owl:Class ;
+    rdfs:label "动作" ;
+    rdfs:comment "受控的业务动作，带风险等级、所需角色和确认要求。" .
+
+:real_C01 a :主体 ;
+    :名称 "中国建筑" ;
+    :股票代码 "601668" .
+
+:real_C02 a :主体 ;
+    :名称 "中国神华" ;
+    :股票代码 "601088" .
+
+:范围_e5badf90e74b a :统计范围 ;
+    :范围名称 "合并" .
+
+:披露持股 a owl:Class ;
+    rdfs:label "披露持股" ;
+    rdfs:comment "年报表列披露的股东持股，含名义持有人整行。" ;
+    rdfs:subClassOf :股权 .
+
+:指标观测 a owl:Class ;
+    rdfs:label "指标观测" .
+
+:主体 a owl:Class ;
+    rdfs:label "主体" ;
+    rdfs:comment "可以持有权益、承担义务的实体。" .
+
+:证据 a owl:Class ;
+    rdfs:label "证据" ;
+    rdfs:comment "一条断言的出处：哪份文档、哪个位置、何时取得。" .
+

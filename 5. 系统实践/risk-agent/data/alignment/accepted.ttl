@@ -1,0 +1,7 @@
+@prefix : <http://example.org/risk#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk#node_N0204> :同一主体 <http://example.org/risk#node_S018> ;
+    :确认人 "analyst" ;
+    :确认日期 "2026-12-06"^^xsd:date ;
+    :对齐依据 "中建三局集团有限公司为中国建筑第三工程局有限公司的现用名" .

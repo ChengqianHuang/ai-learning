@@ -1,0 +1,82 @@
+@prefix :     <http://example.org/risk#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk/metric> a owl:Ontology ;
+    rdfs:label "指标观测域" ;
+    rdfs:comment "指标建成独立观测记录，带年度、口径、原文数值和证据，不挂成实体上的字面量。" .
+
+:指标观测 a owl:Class ;
+    rdfs:label "指标观测" .
+
+:指标 a owl:Class ;
+    rdfs:comment "指标是易变枚举，建成个体而非属性名。" .
+
+:统计范围 a owl:Class ;
+    rdfs:comment "合并、母公司、集团含派遣等口径。" .
+
+:指标主体 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :主体 .
+
+:观测指标 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :指标 .
+
+:观测范围 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :统计范围 .
+
+:指标名称 a owl:DatatypeProperty ;
+    rdfs:domain :指标 ;
+    rdfs:range xsd:string .
+
+:范围名称 a owl:DatatypeProperty ;
+    rdfs:domain :统计范围 ;
+    rdfs:range xsd:string .
+
+:标准值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:标准单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:原文数值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:原文单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:报告年度 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:integer .
+
+# ---------- 企业事件扩展 ----------
+
+:企业事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:决议日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:公告日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:事件类型 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:事件事实 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:参与对象 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .

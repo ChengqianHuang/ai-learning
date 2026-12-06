@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+
+# 语料与索引：体积大，按脚本重建
+data/cninfo/pdf/
+data/cninfo/chunks.jsonl
+data/cninfo/vectors.npy
+data/cninfo/chunk_meta.jsonl
+
+# 运行产物
+data/audit/
+data/reviews/
+data/alignment/queue.jsonl
+data/alignment/decisions.jsonl
+
+# 以下是业务事实或展示用产物，保留入库
+!data/alignment/accepted.ttl
+!data/reports/
+!data/scout/

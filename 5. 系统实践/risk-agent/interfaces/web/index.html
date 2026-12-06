@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f8cff'/%3E%3Cpath d='M12 5l6 3.5v4.2c0 3.6-2.5 6.2-6 7.3-3.5-1.1-6-3.7-6-7.3V8.5L12 5z' fill='white'/%3E%3C/svg%3E" />
+<title>企业风险情报 · 复核工作台</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        ink: { 950: '#080c14', 900: '#0e1420', 800: '#161e2d', 700: '#1f2a3c' },
+        line: '#243044',
+        accent: '#4f8cff',
+        amber: '#f0b34a',
+        mint: '#34d399',
+        rose: '#f26d6d',
+      },
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+    },
+  },
+};
+</script>
+<style>
+  html, body { background: #080c14; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #243044; border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .score-bar { background: linear-gradient(90deg, #4f8cff var(--pct), #1f2a3c var(--pct)); }
+  .fade-in { animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .glow { box-shadow: 0 0 0 1px rgba(79,140,255,.35), 0 8px 30px -12px rgba(79,140,255,.35); }
+  .prose h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; color: #f1f5f9; margin-bottom: 1rem; }
+  .prose h2 { font-size: .95rem; font-weight: 600; color: #e2e8f0; margin: 1.75rem 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid #243044; }
+  .prose p, .prose li { font-size: 13px; line-height: 1.75; color: #94a3b8; }
+  .prose ul { list-style: none; padding-left: 0; }
+  .prose ul li { position: relative; padding-left: 14px; margin: .25rem 0; }
+  .prose ul li::before { content: '·'; position: absolute; left: 2px; color: #4f8cff; }
+  .prose table { width: 100%; border-collapse: collapse; margin: .75rem 0 1rem; font-size: 12px; table-layout: auto; }
+  .prose th { text-align: left; font-weight: 500; color: #cbd5e1; padding: 7px 10px; border-bottom: 1px solid #243044; background: #0e1420; white-space: nowrap; }
+  .prose td { padding: 7px 10px; border-bottom: 1px solid #1a2332; color: #94a3b8; vertical-align: top; }
+  .prose td:first-child, .prose th:first-child { white-space: nowrap; }
+  .prose table th:nth-child(n+3), .prose table td:nth-child(n+3) { word-break: break-word; }
+  .prose tr:hover td { background: rgba(31,42,60,.35); }
+  .prose code { font-family: ui-monospace, monospace; font-size: 11px; color: #7ea6ff; background: rgba(79,140,255,.1); padding: 1px 5px; border-radius: 4px; }
+  .prose strong { color: #e2e8f0; font-weight: 600; }
+</style>
+</head>
+<body class="font-sans text-slate-200 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- 侧栏 -->
+  <aside class="w-64 shrink-0 border-r border-line bg-ink-900 flex flex-col">
+    <div class="px-5 py-5 border-b border-line">
+      <div class="flex items-center gap-2.5">
+        <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-accent to-indigo-500 grid place-items-center">
+          <svg class="h-4.5 w-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l7 4v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V7l7-4z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-semibold tracking-wide">风险情报</div>
+          <div class="text-[11px] text-slate-500">Review Console</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="px-3 py-4 space-y-1">
+      <button data-view="queue" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-ink-800">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        实体复核
+        <span id="navPending" class="ml-auto rounded-md bg-ink-700 px-1.5 py-0.5 text-[11px] text-slate-400">0</span>
+      </button>
+      <button data-view="signals" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-ink-800">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        风险信号
+        <span id="navSignals" class="ml-auto rounded-md bg-ink-700 px-1.5 py-0.5 text-[11px] text-slate-400">0</span>
+      </button>
+      <button data-view="report" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-ink-800">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7V3z"/><path d="M14 3v4h4M9.5 12h6M9.5 16h6"/></svg>
+        调查报告
+      </button>
+      <button data-view="actions" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-ink-800">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h8"/></svg>
+        待审批
+        <span id="navActions" class="ml-auto rounded-md bg-ink-700 px-1.5 py-0.5 text-[11px] text-amber-400">0</span>
+      </button>
+    </nav>
+
+    <div class="mt-auto px-4 py-4 border-t border-line text-[11px] leading-relaxed text-slate-500">
+      <div class="flex items-center gap-1.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-mint"></span>
+        <span>图谱已加载</span>
+      </div>
+      <div class="mt-1.5">10 家公司 · 5107 条三元组</div>
+      <div class="mt-1 text-slate-600">人工确认才写等价断言</div>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="flex-1 min-w-0 flex flex-col">
+
+    <header class="border-b border-line bg-ink-900/60 backdrop-blur px-6 py-4">
+      <div class="flex items-end justify-between gap-6">
+        <div>
+          <h1 id="pageTitle" class="text-lg font-semibold tracking-tight">实体复核</h1>
+          <p id="pageHint" class="mt-1 text-xs text-slate-500">同名异写的两个 IRI 需要人工判断是否指同一主体，确认后规则才能看见完整关系。</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-right">
+            <div class="text-[11px] text-slate-500">待处理</div>
+            <div id="statPending" class="text-lg font-semibold text-amber">0</div>
+          </div>
+          <div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-right">
+            <div class="text-[11px] text-slate-500">已确认</div>
+            <div id="statAccepted" class="text-lg font-semibold text-mint">0</div>
+          </div>
+          <div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-right">
+            <div class="text-[11px] text-slate-500">已拒绝</div>
+            <div id="statRejected" class="text-lg font-semibold text-slate-400">0</div>
+          </div>
+          <div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-right">
+            <div class="text-[11px] text-slate-500">信号</div>
+            <div id="statSignals" class="text-lg font-semibold text-accent">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="filters" class="mt-4 flex items-center gap-2">
+        <div class="flex rounded-lg border border-line bg-ink-800 p-0.5 text-xs">
+          <button data-status="pending" class="seg rounded-md px-3 py-1.5 text-slate-300">待处理</button>
+          <button data-status="accepted" class="seg rounded-md px-3 py-1.5 text-slate-400">已确认</button>
+          <button data-status="rejected" class="seg rounded-md px-3 py-1.5 text-slate-400">已拒绝</button>
+          <button data-status="all" class="seg rounded-md px-3 py-1.5 text-slate-400">全部</button>
+        </div>
+        <select id="companyFilter" class="rounded-lg border border-line bg-ink-800 px-3 py-1.5 text-xs text-slate-300 outline-none">
+          <option value="">全部公司</option>
+        </select>
+        <span class="ml-auto text-[11px] text-slate-500">J / K 切换 · A 确认 · R 拒绝</span>
+      </div>
+    </header>
+
+    <div class="flex-1 min-h-0 flex" id="queueLayout">
+
+      <!-- 列表 -->
+      <section class="w-[420px] shrink-0 border-r border-line overflow-y-auto">
+        <div id="list" class="p-3 space-y-2"></div>
+        <div id="empty" class="hidden p-10 text-center text-sm text-slate-500">没有符合条件的候选</div>
+      </section>
+
+      <!-- 详情 -->
+      <section class="flex-1 min-w-0 overflow-y-auto">
+        <div id="detail" class="p-6"></div>
+      </section>
+    </div>
+
+    <section id="signalsView" class="hidden flex-1 overflow-y-auto p-6">
+      <div class="max-w-4xl space-y-2" id="signalList"></div>
+    </section>
+
+    <section id="reportView" class="hidden flex-1 overflow-y-auto">
+      <div class="sticky top-0 z-10 border-b border-line bg-ink-950/85 backdrop-blur px-6 py-3">
+        <div class="flex items-center gap-3">
+          <select id="reportCompany" class="rounded-lg border border-line bg-ink-800 px-3 py-1.5 text-xs text-slate-300 outline-none"></select>
+          <button id="reportCopy" class="rounded-lg border border-line bg-ink-800 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600">复制 Markdown</button>
+          <span id="reportMeta" class="ml-auto text-[11px] text-slate-500"></span>
+        </div>
+      </div>
+      <article id="reportBody" class="prose px-8 py-6 max-w-4xl"></article>
+    </section>
+
+    <section id="actionsView" class="hidden flex-1 overflow-y-auto p-6">
+      <div class="max-w-3xl space-y-3" id="actionList"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-lg border border-line bg-ink-800 px-4 py-2 text-sm opacity-0 transition-opacity pointer-events-none"></div>
+
+<script>
+const ROLE_LABEL = { shareholder: '股东', subsidiary: '子公司', controller: '控制人', counterparty: '交易对手' };
+const ROLE_STYLE = {
+  shareholder: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+  subsidiary: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  controller: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  counterparty: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+};
+
+let state = { items: [], status: 'pending', company: '', selected: null, view: 'queue', signals: [] };
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+  return res.json();
+}
+
+function showToast(text, tone = 'mint') {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.style.color = tone === 'mint' ? '#34d399' : tone === 'rose' ? '#f26d6d' : '#e2e8f0';
+  el.style.opacity = '1';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.opacity = '0', 1800);
+}
+
+function badge(role) {
+  if (!role) return '';
+  const label = ROLE_LABEL[role] || role;
+  const cls = ROLE_STYLE[role] || 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+  return `<span class="rounded border px-1.5 py-0.5 text-[10px] ${cls}">${label}</span>`;
+}
+
+function renderStats(d) {
+  document.getElementById('statPending').textContent = d.pending;
+  document.getElementById('statAccepted').textContent = d.accepted;
+  document.getElementById('statRejected').textContent = d.rejected;
+  document.getElementById('statSignals').textContent = d.signals;
+  document.getElementById('navPending').textContent = d.pending;
+  document.getElementById('navSignals').textContent = d.signals;
+}
+
+function renderList() {
+  const list = document.getElementById('list');
+  const items = state.items;
+  document.getElementById('empty').classList.toggle('hidden', items.length > 0);
+
+  list.innerHTML = items.map((item, index) => {
+    const selected = state.selected && state.selected.id === item.id;
+    const pct = Math.round(item.score * 100);
+    const isPending = item.status === 'pending';
+    return `
+      <article data-index="${index}" class="cursor-pointer rounded-xl border ${selected ? 'border-accent glow' : 'border-line'} bg-ink-800/60 p-3.5 hover:border-slate-600 transition fade-in">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">${item.company_name}</span>
+          <div class="flex items-center gap-1.5">
+            ${item.hint ? '<span class="text-amber">★ 业务可疑</span>' : ''}
+            ${!isPending ? `<span class="rounded px-1.5 py-0.5 text-[10px] ${item.status === 'accepted' ? 'bg-mint/15 text-mint' : 'bg-slate-500/15 text-slate-400'}">${item.status === 'accepted' ? '已确认' : '已拒绝'}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex items-center gap-2">
+          ${badge(item.a_role)}
+          <span class="truncate text-[13px] font-medium text-slate-200">${item.a_name}</span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-2 pl-0.5">
+          <span class="text-[11px] text-slate-600">↔</span>
+          ${badge(item.b_role)}
+          <span class="truncate text-[13px] text-slate-300">${item.b_name}</span>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2">
+          <div class="h-1 flex-1 rounded-full bg-ink-700 overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${pct >= 80 ? '#34d399' : pct >= 60 ? '#f0b34a' : '#4f8cff'}"></div>
+          </div>
+          <span class="w-9 text-right font-mono text-[11px] ${pct >= 80 ? 'text-mint' : pct >= 60 ? 'text-amber' : 'text-slate-400'}">${item.score.toFixed(2)}</span>
+        </div>
+      </article>`;
+  }).join('');
+
+  list.querySelectorAll('article').forEach((node) => {
+    node.addEventListener('click', () => selectItem(Number(node.dataset.index)));
+  });
+}
+
+function selectItem(index) {
+  state.selected = state.items[index] || null;
+  renderList();
+  renderDetail();
+}
+
+function renderDetail() {
+  const detail = document.getElementById('detail');
+  const item = state.selected;
+  if (!item) {
+    detail.innerHTML = `
+      <div class="h-[70vh] grid place-items-center text-center">
+        <div>
+          <div class="mx-auto mb-3 h-12 w-12 rounded-2xl border border-line bg-ink-800 grid place-items-center">
+            <svg class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6l1 4h4v14H4V7h4l1-4z"/></svg>
+          </div>
+          <p class="text-sm text-slate-400">从左侧选择一条候选</p>
+          <p class="mt-1 text-xs text-slate-600">判断两个名称是否指同一个法人主体</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const pct = Math.round(item.score * 100);
+  const decided = item.status !== 'pending';
+  detail.innerHTML = `
+    <div class="fade-in max-w-4xl">
+      <div class="flex items-center justify-between">
+        <div class="text-[11px] uppercase tracking-widest text-slate-500">Pair ${item.id}</div>
+        <div class="flex gap-2">
+          ${item.hint ? '<span class="rounded-md border border-amber/30 bg-amber/10 px-2 py-1 text-[11px] text-amber">交易对手恰为该公司的成员</span>' : ''}
+          <span class="rounded-md border border-line bg-ink-800 px-2 py-1 font-mono text-[11px] text-slate-400">${item.company_name}</span>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div class="rounded-xl border border-line bg-ink-800/60 p-4">
+          <div class="flex items-center gap-2">${badge(item.a_role)}<span class="text-[11px] text-slate-500">实体 A</span></div>
+          <div class="mt-2 text-[15px] font-medium leading-relaxed text-slate-100">${item.a_name}</div>
+          <div class="mt-2 truncate font-mono text-[10px] text-slate-600">${item.a}</div>
+        </div>
+
+        <div class="grid place-items-center">
+          <div class="relative h-16 w-16">
+            <svg viewBox="0 0 36 36" class="h-16 w-16 -rotate-90">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="#1f2a3c" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="${pct >= 80 ? '#34d399' : pct >= 60 ? '#f0b34a' : '#4f8cff'}" stroke-width="3"
+                      stroke-dasharray="${pct} 100" stroke-linecap="round"/>
+            </svg>
+            <div class="absolute inset-0 grid place-items-center font-mono text-[11px] text-slate-300">${pct}%</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-line bg-ink-800/60 p-4">
+          <div class="flex items-center gap-2">${badge(item.b_role)}<span class="text-[11px] text-slate-500">实体 B</span></div>
+          <div class="mt-2 text-[15px] font-medium leading-relaxed text-slate-100">${item.b_name}</div>
+          <div class="mt-2 truncate font-mono text-[10px] text-slate-600">${item.b}</div>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-xl border border-line bg-ink-800/40 p-4">
+        <div class="text-[11px] font-medium uppercase tracking-widest text-slate-500">判定依据</div>
+        <ul class="mt-2.5 space-y-1.5 text-[13px] text-slate-300">
+          <li>· 名称归一化相似度 <span class="font-mono text-slate-100">${item.score.toFixed(3)}</span>，仅作参考，不构成自动合并依据</li>
+          <li>· A 的角色：<span class="text-slate-100">${ROLE_LABEL[item.a_role] || item.a_role}</span>；B 的角色：<span class="text-slate-100">${ROLE_LABEL[item.b_role] || item.b_role}</span></li>
+          ${item.hint ? '<li>· 一方是交易对手、另一方是该公司成员，即便名称差别大也值得核实</li>' : ''}
+          <li>· 确认后把 A 的股权与治理关系复制到 B，规则与图查询才能看见完整链路</li>
+        </ul>
+      </div>
+
+      <div class="mt-5 flex items-center gap-2.5">
+        ${decided
+          ? `<div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-[12px] text-slate-400">已处理：${item.status === 'accepted' ? '确认同一主体' : '拒绝合并'}</div>`
+          : `<button id="btnAccept" class="rounded-lg bg-mint px-4 py-2 text-[13px] font-medium text-ink-950 hover:brightness-95">确认同一主体</button>
+             <button id="btnReject" class="rounded-lg border border-line bg-ink-800 px-4 py-2 text-[13px] text-slate-300 hover:border-slate-600">不是同一家</button>
+             <span class="text-[11px] text-slate-600">A / R</span>`}
+      </div>
+    </div>`;
+
+  if (!decided) {
+    document.getElementById('btnAccept').onclick = () => decide('accept');
+    document.getElementById('btnReject').onclick = () => decide('reject');
+  }
+}
+
+async function renderSignals() {
+  const { items } = await api('/api/signals');
+  const order = { 高: 0, 中: 1, 低: 2 };
+  const sorted = [...items].sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9));
+  const list = document.getElementById('signalList');
+  if (!sorted.length) {
+    list.innerHTML = '<div class="p-10 text-center text-sm text-slate-500">暂无信号</div>';
+    return;
+  }
+  const tone = { 高: 'rose', 中: 'amber', 低: 'slate' };
+  list.innerHTML = sorted.map((signal) => {
+    const t = tone[signal.severity] || 'slate';
+    const color = t === 'rose' ? '#f26d6d' : t === 'amber' ? '#f0b34a' : '#94a3b8';
+    const bg = t === 'rose' ? 'rgba(242,109,109,.12)' : t === 'amber' ? 'rgba(240,179,74,.12)' : 'rgba(148,163,184,.1)';
+    return `
+      <div class="rounded-xl border border-line bg-ink-800/50 p-4 hover:border-slate-600 transition">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 shrink-0 rounded px-2 py-0.5 text-[11px]" style="color:${color};background:${bg}">${signal.severity}</span>
+          <div class="min-w-0">
+            <div class="text-[13px] font-medium text-slate-200">${signal.kind}</div>
+            <div class="mt-1 text-[13px] leading-relaxed text-slate-400">${signal.message}</div>
+            <div class="mt-2 font-mono text-[10px] text-slate-600">${signal.rule}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function renderReport(code) {
+  const select = document.getElementById('reportCompany');
+  if (!select.options.length) {
+    const list = await api('/api/companies');
+    select.innerHTML = list.map((item) => {
+      const short = item.id.split('#').pop();
+      return `<option value="${short}">${item.name}</option>`;
+    }).join('');
+  }
+  const target = code || select.value;
+  select.value = target;
+  const { markdown, stats } = await api(`/api/report/${target}`);
+  document.getElementById('reportBody').innerHTML = marked.parse(markdown);
+  document.getElementById('reportMeta').textContent =
+    `${stats.signals} 条信号 · ${stats.events} 条事件 · ${stats.chains} 组凭证 · ${stats.evidence} 条证据`;
+  window.__report = markdown;
+}
+
+async function renderActions() {
+  const box = document.getElementById('actionList');
+  const { items } = await api('/api/actions');
+  document.getElementById('navActions').textContent = items.length;
+  if (!items.length) {
+    box.innerHTML = '<p class="text-xs text-slate-500 leading-relaxed">没有待审批动作。<br>模型发起「需人工确认」的动作（发起核查、通知责任人）后会落在这里，批准前不会执行。</p>';
+    return;
+  }
+  box.innerHTML = items.map((item) => `
+    <div class="rounded-lg border border-line bg-ink-800/60 p-4">
+      <div class="flex items-center gap-2">
+        <span class="rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-400">待审批</span>
+        <span class="text-sm text-slate-200">${item.action}</span>
+        <span class="ml-auto text-[11px] text-slate-500">${item.role} · ${item.created}</span>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-slate-400">${item.reason}</p>
+      <p class="mt-1 font-mono text-[11px] text-slate-500">${item.target_name || item.target}</p>
+      <div class="mt-3 flex items-center gap-2">
+        <input data-note="${item.ticket}" placeholder="审批备注（可选）" class="flex-1 rounded-md border border-line bg-ink-900 px-2 py-1 text-xs text-slate-300 outline-none focus:border-slate-600">
+        <button data-ticket="${item.ticket}" data-decide="approve" class="rounded-md bg-emerald-600 px-3 py-1 text-xs text-white hover:bg-emerald-500">批准</button>
+        <button data-ticket="${item.ticket}" data-decide="reject" class="rounded-md border border-line px-3 py-1 text-xs text-slate-300 hover:border-slate-600">拒绝</button>
+      </div>
+    </div>`).join('');
+
+  box.querySelectorAll('button[data-decide]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const ticket = button.dataset.ticket;
+      const note = box.querySelector(`input[data-note="${ticket}"]`)?.value || '';
+      await api('/api/actions/decide', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket, decision: button.dataset.decide, note }),
+      });
+      showToast(button.dataset.decide === 'approve' ? '已批准，动作已落地' : '已拒绝');
+      renderActions();
+    });
+  });
+}
+
+function showView(view) {
+  state.view = view;
+  document.querySelectorAll('.nav-item').forEach((node) => {
+    const active = node.dataset.view === view;
+    node.className = `nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${active ? 'bg-ink-800 text-slate-100' : 'text-slate-400 hover:bg-ink-800'}`;
+  });
+  document.getElementById('queueLayout').classList.toggle('hidden', view !== 'queue');
+  document.getElementById('signalsView').classList.toggle('hidden', view !== 'signals');
+  document.getElementById('reportView').classList.toggle('hidden', view !== 'report');
+  document.getElementById('actionsView').classList.toggle('hidden', view !== 'actions');
+  document.getElementById('filters').classList.toggle('invisible', view !== 'queue');
+
+  const titles = {
+    queue: ['实体复核', '同名异写的两个 IRI 需要人工判断是否指同一主体，确认后规则才能看见完整关系。'],
+    signals: ['风险信号', '规则从图谱和凭证里算出来的信号，每条都能回溯到产生它的规则与依据记录。'],
+    report: ['调查报告', '把信号、事件、凭证链和证据合成一份可交付的文档，每条结论都能定位到出处。'],
+    actions: ['待审批', '模型只能提议动作。需人工确认的动作落在这里，批准前不会执行，每次决定都写审计。'],
+  };
+  document.getElementById('pageTitle').textContent = titles[view][0];
+  document.getElementById('pageHint').textContent = titles[view][1];
+
+  if (view === 'signals') renderSignals();
+  if (view === 'report') renderReport();
+  if (view === 'actions') renderActions();
+}
+
+async function decide(action) {
+  const item = state.selected;
+  if (!item) return;
+  try {
+    await api(`/api/queue/${item.id}/${action}`, { method: 'POST' });
+    showToast(action === 'accept' ? '已确认，关系已合并' : '已标记为不同主体', action === 'accept' ? 'mint' : 'rose');
+    await refresh();
+    const next = state.items.findIndex((entry) => entry.status === 'pending');
+    if (next >= 0) selectItem(next); else { state.selected = null; renderDetail(); }
+  } catch (error) {
+    showToast(String(error.message || error), 'rose');
+  }
+}
+
+async function refresh() {
+  const query = new URLSearchParams({ status: state.status, ...(state.company ? { company: state.company } : {}) });
+  const [stats, queue] = await Promise.all([api('/api/stats'), api(`/api/queue?${query}`)]);
+  renderStats(stats);
+  state.items = queue.items;
+  if (!state.selected || !state.items.find((entry) => entry.id === state.selected.id)) {
+    state.selected = state.items[0] || null;
+  }
+  renderList();
+  renderDetail();
+}
+
+async function loadCompanies() {
+  const list = await api('/api/companies');
+  const select = document.getElementById('companyFilter');
+  select.innerHTML = '<option value="">全部公司</option>' +
+    list.map((item) => `<option value="${item.id}">${item.name}</option>`).join('');
+}
+
+function setSeg(status) {
+  state.status = status;
+  document.querySelectorAll('.seg').forEach((node) => {
+    const active = node.dataset.status === status;
+    node.className = `seg rounded-md px-3 py-1.5 ${active ? 'bg-ink-700 text-slate-100' : 'text-slate-400'}`;
+  });
+}
+
+document.querySelectorAll('.seg').forEach((node) => {
+  node.addEventListener('click', () => { setSeg(node.dataset.status); refresh(); });
+});
+document.getElementById('companyFilter').addEventListener('change', (event) => {
+  state.company = event.target.value;
+  refresh();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (state.view !== 'queue') return;
+  const index = state.selected ? state.items.findIndex((entry) => entry.id === state.selected.id) : -1;
+  if (event.key === 'j' || event.key === 'J') { event.preventDefault(); if (index + 1 < state.items.length) selectItem(index + 1); }
+  if (event.key === 'k' || event.key === 'K') { event.preventDefault(); if (index > 0) selectItem(index - 1); }
+  if ((event.key === 'a' || event.key === 'A') && state.selected && state.selected.status === 'pending') decide('accept');
+  if ((event.key === 'r' || event.key === 'R') && state.selected && state.selected.status === 'pending') decide('reject');
+});
+
+document.querySelectorAll('.nav-item').forEach((node) => {
+  node.addEventListener('click', () => showView(node.dataset.view));
+});
+
+document.getElementById('reportCompany').addEventListener('change', (event) => {
+  renderReport(event.target.value);
+});
+document.getElementById('reportCopy').addEventListener('click', async () => {
+  if (!window.__report) return;
+  await navigator.clipboard.writeText(window.__report);
+  showToast('Markdown 已复制');
+});
+
+setSeg('pending');
+loadCompanies();
+showView('queue');
+refresh();
+</script>
+</body>
+</html>
