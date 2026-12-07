@@ -1,0 +1,94 @@
+{
+  "case": "huaxin-repeat-penalty",
+  "note": "候选事实由材料抽取，source + line 指向原文。预期答案不在这份文件里。",
+  "companies": {
+    "H1": {
+      "name": "华信商业保理有限公司",
+      "role": "总行"
+    },
+    "H2": {
+      "name": "华信商业保理有限公司深圳分公司",
+      "role": "分行"
+    },
+    "H3": {
+      "name": "华信商业保理（集团）有限公司",
+      "role": "同名干扰，与 H1 无股权关系"
+    }
+  },
+  "facts": [
+    {
+      "id": "D-A",
+      "reference": "金罚决字〔2025〕001号",
+      "subject": "H1",
+      "amount": 800000,
+      "currency": "CNY",
+      "decided_on": "2025-03-15",
+      "disclosed_on": "2025-03-20",
+      "reason": "未按规定履行客户身份识别义务",
+      "source": "docs/A_amount.md",
+      "evidence": "第 4 行「罚款金额人民币捌拾万元整」"
+    },
+    {
+      "id": "D-B",
+      "reference": "深银罚字〔2025〕007号",
+      "subject": "H2",
+      "amount": 1200000,
+      "currency": "CNY",
+      "decided_on": "2025-05-10",
+      "disclosed_on": "2025-05-15",
+      "reason": "违规办理商业保理业务",
+      "source": "docs/B_branch.md",
+      "evidence": "第 4 行「罚款金额人民币壹佰贰拾万元整」"
+    },
+    {
+      "id": "D-A-reprint",
+      "reference": "金罚决字〔2025〕001号",
+      "subject": "H1",
+      "amount": 800000,
+      "currency": "CNY",
+      "decided_on": "2025-03-15",
+      "disclosed_on": "2025-03-21",
+      "reason": "未按规定履行客户身份识别义务",
+      "source": "docs/A_reprint.md",
+      "evidence": "第 5 行「本报道转载自金融监管总局官网」",
+      "duplicate_of": "D-A"
+    },
+    {
+      "id": "D-A-correction",
+      "reference": "金罚决字〔2025〕001号",
+      "subject": "H1",
+      "amount": 600000,
+      "currency": "CNY",
+      "decided_on": "2025-03-15",
+      "disclosed_on": "2025-06-01",
+      "reason": "未按规定履行客户身份识别义务",
+      "source": "docs/A_correction.md",
+      "evidence": "第 4 行「罚款金额更正为人民币陆拾万元整」",
+      "corrects": "D-A"
+    },
+    {
+      "id": "D-C",
+      "reference": "金罚决字〔2025〕009号",
+      "subject": "H3",
+      "amount": 500000,
+      "currency": "CNY",
+      "decided_on": "2025-04-01",
+      "disclosed_on": "2025-04-08",
+      "reason": "关联交易管理不到位",
+      "source": "docs/C_namesake.md",
+      "evidence": "第 4 行「罚款金额人民币伍拾万元整」"
+    },
+    {
+      "id": "D-D",
+      "reference": "深银罚字〔2025〕011号",
+      "subject": "H2",
+      "amount": null,
+      "currency": "CNY",
+      "decided_on": null,
+      "disclosed_on": "2025-07-01",
+      "reason": "账户管理违规",
+      "source": "docs/D_nodate.md",
+      "evidence": "第 4 行「该笔处罚未披露罚款金额及决定日期」"
+    }
+  ]
+}

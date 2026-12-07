@@ -521,6 +521,12 @@ def main():
     if linked:
         print(f"补分支机构关系 {linked} 条")
 
+    from core.canonical import merge_by_reference
+
+    merged = merge_by_reference(graph)
+    if merged:
+        print(f"同文号归一，合并 {merged} 个重复节点")
+
     path = Path(target)
     path.parent.mkdir(parents=True, exist_ok=True)
     graph.serialize(path, format="turtle")

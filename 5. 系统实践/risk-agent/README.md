@@ -717,6 +717,43 @@ python -m scripts.validate --strict            # warning 也算失败
 
 踩到一个坑：`Literal(300000, datatype=XSD.decimal)` 生成的字面量 SHACL 判不过，必须 `Literal("300000.00", datatype=XSD.decimal)`。`core/ingest.py` 和映射层都已改成字符串构造。
 
+## 验收案例
+
+`data/cases/huaxin/` 是一组虚构材料，贯穿处罚口径的全部要点：
+
+```
+docs/A_amount.md      总行处罚原件 80 万
+docs/A_reprint.md     同文号转载
+docs/A_correction.md  同文号更正为 60 万
+docs/B_branch.md      分行处罚 120 万
+docs/C_namesake.md    同名集团 50 万（不是同一法人）
+docs/D_nodate.md      分行第二份，缺金额缺决定日
+```
+
+三个文件分工：`docs/*.md` 给人读、`facts.json` 给机器读、`expected.json` 只在验证时读。预期答案在写材料之前定稿，不进检索目录。
+
+```bash
+.venv/bin/python -m scripts.verify_case
+```
+
+七个场景全部确定性断言，不调模型：
+
+```
+1  总行与分行各自受罚            各 1 份，不出信号
+2  转载同一决定                  份数与金额不变，只多一条证据
+3  同名集团受罚                  50 万不累加到总行
+4  分行再收一份（缺金额缺日期）    2 份、已知 120 万、1 份未知
+5  金额更正                      60 万，不是 80 万也不是 140 万
+6  按决定日查 2025Q1             恰在结束日归下一期
+7  按披露日查全年，含关联范围      分行两条并入总行视图
+```
+
+### 同文号归一
+
+转载和更正能验证，靠的是 `core/canonical.py`：同一 `:公开文号` 的事件并成一个决定节点。转载只挂证据，更正覆盖金额。
+
+只在事件类上做。合同和发票也有文号，但同一编号不代表同一份凭证——第一版没限定类型，把凭证链一起并掉了，未付比例规则直接失效。
+
 ## 一次实际运行
 
 ```
