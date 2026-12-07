@@ -60,8 +60,29 @@ def _call_with_retry(runtime, name, arguments):
     return {"ok": False, "error": str(last)}
 
 
-def _run_one(runtime, call):
-    return _call_with_retry(runtime, call.get("name"), call.get("input") or {})
+def _summary(outcome, name):
+    if not outcome.get("ok"):
+        return str(outcome.get("error") or "")[:90]
+    data = outcome.get("data")
+    if isinstance(data, list):
+        return f"{name} 返回 {len(data)} 条"
+    if isinstance(data, dict):
+        return f"{name} 返回 {len(data)} 个字段"
+    return str(data)[:90]
+
+
+def _run_one(runtime, call, trace=None, turn=0):
+    name = call.get("name")
+    arguments = call.get("input") or {}
+    if trace is None:
+        return _call_with_retry(runtime, name, arguments)
+    with trace.timed(turn, name, arguments) as step:
+        outcome = _call_with_retry(runtime, name, arguments)
+        step.ok = bool(outcome.get("ok"))
+        step.summary = _summary(outcome, name)
+        if not step.ok:
+            step.error = str(outcome.get("error") or "")[:200]
+        return outcome
 
 
 def _format(call, outcome, evidence):
@@ -84,7 +105,7 @@ def _format(call, outcome, evidence):
     }
 
 
-def execute_many(calls, runtime, evidence):
+def execute_many(calls, runtime, evidence, trace=None, turn=0):
     """工具并行跑，编号串行做。
 
     工具只读图谱，并发安全；evidence store 是普通 dict，并行写会互相覆盖，
@@ -92,7 +113,7 @@ def execute_many(calls, runtime, evidence):
     """
     workers = min(4, len(calls)) or 1
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        outcomes = list(pool.map(lambda call: _run_one(runtime, call), calls))
+        outcomes = list(pool.map(lambda call: _run_one(runtime, call, trace, turn), calls))
     return [_format(call, outcome, evidence) for call, outcome in zip(calls, outcomes)]
 
 
@@ -101,7 +122,13 @@ def _missing_refs(answer, evidence):
     return [ref for ref in refs if ref not in evidence]
 
 
-def run(question, reply, runtime, evidence, max_turns):
+def run(question, reply, runtime, evidence, max_turns, trace=None):
+    if trace is None:
+        from core.trace import Trace
+
+        trace = Trace(question=question)
+    trace.turns = 0
+    trace.tokens = 0
     messages = [{"role": "user", "content": question}]
     call_ids = set()
     healed = False
@@ -113,6 +140,8 @@ def run(question, reply, runtime, evidence, max_turns):
         used += int(usage.get("input_tokens", 0)) + int(usage.get("output_tokens", 0))
         blocks = response.get("content")
         reason = response.get("stop_reason")
+        trace.turns = turn
+        trace.tokens = used
         print(f"第 {turn} 轮  stop_reason={reason}  tokens={used}/{TOKEN_BUDGET}")
         if used > TOKEN_BUDGET:
             raise RuntimeError(f"token 预算 {TOKEN_BUDGET} 已耗尽（用了 {used}），中止")
@@ -140,6 +169,7 @@ def run(question, reply, runtime, evidence, max_turns):
                     }
                 )
                 continue
+            trace.finished = True
             return text
         if reason != "tool_use" or not calls:
             raise RuntimeError(f"响应异常，stop_reason={reason}")
@@ -149,7 +179,7 @@ def run(question, reply, runtime, evidence, max_turns):
             if not isinstance(call_id, str) or not call_id or call_id in call_ids:
                 raise RuntimeError("工具调用 ID 为空或重复")
             call_ids.add(call_id)
-        results = execute_many(calls, runtime, evidence)
+        results = execute_many(calls, runtime, evidence, trace, turn)
         failed = [call.get("name") for call, result in zip(calls, results) if result["is_error"]]
         content = results
         if failed and not tool_healed:

@@ -35,14 +35,21 @@ def main():
     evidence = {}
     reply = minimax_reply if args.live else partial(replay_reply, evidence=evidence)
     print("真实模型模式（MiniMax）" if args.live else "离线回放模式（真实工具，预设决策序列）")
+    from core.trace import Trace
+
+    trace = Trace(question=args.question.strip())
     try:
-        answer = run(args.question.strip(), reply, runtime, evidence, args.max_turns)
+        answer = run(args.question.strip(), reply, runtime, evidence, args.max_turns, trace)
         print("\n" + render(answer, evidence))
         actions = runtime.actions.audit_tail(3)
         if actions:
             print("\n审计尾")
             for record in actions:
                 print(f"  {record['ts']} {record['actor']} {record['action']} -> {record['result']}")
-    except (ValueError, RuntimeError, OSError) as error:
+    except (ValueError, RuntimeError, OSError, LookupError) as error:
         sys.stdout.flush()
-        parser.exit(1, f"调查中止：{error}\n")
+        saved = trace.save(Path("data/traces") / "aborted.json")
+        parser.exit(1, f"调查中止：{error}\n轨迹已存 {saved}\n")
+    else:
+        saved = trace.save(Path("data/traces") / "last.json")
+        print(f"\n轨迹 {len(trace.steps)} 步，工具 {len(trace.tools_used())} 个，存 {saved}")

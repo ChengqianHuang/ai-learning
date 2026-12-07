@@ -5,7 +5,7 @@ import json
 from contextlib import nullcontext
 from pathlib import Path
 
-from rdflib import RDF, URIRef
+from rdflib import RDF, Literal, URIRef
 
 from core.graph_rdf import RISK
 from rules.engine import collect
@@ -87,6 +87,65 @@ TOOLS = [
                 "year": {"type": "string", "minLength": 4, "maxLength": 4},
             },
             "required": ["code"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "find_by_reference",
+        "description": "按公开文号查记录。图谱按 :公开文号 精确匹配，语料按文号全文检索，两边结果分开返回。用于核对某一决定是否已收录、有没有转载。",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "reference": {"type": "string", "minLength": 2, "maxLength": 60},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+            },
+            "required": ["reference"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "read_excerpt",
+        "description": "读某份原文的指定行附近。金额、日期、文号这类字段必须看原文，不能只信检索片段。",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "doc": {"type": "string", "minLength": 3, "maxLength": 300},
+                "line": {"type": "integer", "minimum": 1, "maximum": 100000},
+                "span": {"type": "integer", "minimum": 1, "maximum": 10},
+            },
+            "required": ["doc", "line"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "investigation_gaps",
+        "description": "列出主体名下处罚记录缺哪些字段（决定日、文号、金额、受罚方），以及待核归属。拿到缺口再决定查什么，不要凭印象猜。",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "entity_id": {"type": "string", "minLength": 4, "maxLength": 200},
+                "start": {"type": "string", "minLength": 10, "maxLength": 10},
+                "end": {"type": "string", "minLength": 10, "maxLength": 10},
+            },
+            "required": ["entity_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "submit_fact",
+        "description": "提交一条候选事实到待核队列。不直接进主图，需复核后才采纳。适合把从原文读到的金额、日期补进来，或登记只有文号没有其他字段的记录。",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "reference": {"type": "string", "minLength": 2, "maxLength": 60},
+                "subject": {"type": "string", "minLength": 2, "maxLength": 120},
+                "amount": {"type": ["number", "null"], "minimum": 0},
+                "decided_on": {"type": ["string", "null"], "minLength": 10, "maxLength": 10},
+                "evidence_doc": {"type": "string", "minLength": 3, "maxLength": 300},
+                "evidence_line": {"type": "integer", "minimum": 1, "maximum": 100000},
+                "reason": {"type": "string", "minLength": 2, "maxLength": 200},
+            },
+            "required": ["reference", "subject", "evidence_doc", "evidence_line", "reason"],
             "additionalProperties": False,
         },
     },
@@ -222,6 +281,7 @@ GRAPH_TOOLS = {
     "check_action_status",
     "fetch_company_metrics",
     "fetch_annual_report",
+    "submit_fact",
 }
 
 
@@ -276,6 +336,149 @@ def _fetch_annual_report(runtime, code, year=None):
         "file": str(path.relative_to(BASE)),
     }
 
+
+def _find_by_reference(runtime, reference, limit=5):
+    """文号是跨来源的锚点。图里有就直接定位；图里没有就查语料，
+    两条路都走，免得「图谱没收录」被误当成「这份决定不存在」。"""
+    hits = {"graph": [], "corpus": []}
+    for record in runtime.graph.subjects(RISK["公开文号"], Literal(reference)):
+        kind = next(
+            (
+                str(kind).rsplit("#", 1)[-1]
+                for kind in runtime.graph.objects(record, RDF.type)
+                if str(kind).rsplit("#", 1)[-1] in ("行政处罚", "诉讼", "执行案件")
+            ),
+            None,
+        )
+        hits["graph"].append(
+            {
+                "id": str(record),
+                "kind": kind,
+                "subject": [
+                    str(node).rsplit("#", 1)[-1]
+                    for node in runtime.graph.objects(record, RISK["涉及主体"])
+                ],
+                "amount": _as_float(runtime.graph.value(record, RISK["涉案金额"])),
+                "decided_on": _as_text(runtime.graph.value(record, RISK["决定日期"])),
+                "disclosed_on": _as_text(runtime.graph.value(record, RISK["披露日期"])),
+            }
+        )
+    retriever = runtime.retriever
+    if retriever is not None:
+        for chunk in retriever.search(reference, top_k=limit):
+            hits["corpus"].append(
+                {
+                    "doc_id": chunk.get("doc_id"),
+                    "page": chunk.get("page"),
+                    "score": round(float(chunk.get("score", 0)), 3),
+                    "text": str(chunk.get("text", ""))[:160],
+                }
+            )
+    return {"reference": reference, "graph_hits": len(hits["graph"]), **hits}
+
+
+def _read_excerpt(runtime, doc, line, span=1):
+    """原文只有落在仓库里才读得到。行号越界直接说，不给近似值。"""
+    path = Path(doc)
+    target = path.resolve() if path.is_absolute() else (BASE / doc).resolve()
+    root = BASE.resolve()
+    if not str(target).startswith(str(root)):
+        raise ToolError("只能读仓库内的原文")
+    if not target.is_file():
+        raise ToolError(f"找不到原文：{doc}")
+    lines = target.read_text(encoding="utf-8").splitlines()
+    if line < 1 or line > len(lines):
+        raise ToolError(f"{doc} 共 {len(lines)} 行，取不到第 {line} 行")
+    start = max(1, line - span)
+    end = min(len(lines), line + span)
+    return {
+        "doc": str(target.relative_to(root)),
+        "total_lines": len(lines),
+        "start": start,
+        "end": end,
+        "lines": [
+            {"no": index, "text": lines[index - 1].strip()} for index in range(start, end + 1)
+        ],
+    }
+
+
+def _investigation_gaps(runtime, entity, start=None, end=None):
+    """缺什么，结构化说清楚。模型据此决定查哪一份，而不是凭印象猜。"""
+    from core.events import events_of
+
+    period = {"start": start, "end": end} if start and end else None
+    events = events_of(runtime.graph, entity, kinds=["行政处罚"], include_related=True)
+    records = []
+    for item in events:
+        missing = []
+        if not item["decided_on"]:
+            missing.append("决定日")
+        if not item["reference"]:
+            missing.append("文号")
+        if item["amount"] is None:
+            missing.append("金额")
+        if item["owner_pending"]:
+            missing.append("受罚方")
+        if period and item["decided_on"] is None:
+            missing.append("期间归属")
+        records.append(
+            {
+                "id": item["id"],
+                "reference": item["reference"],
+                "subject": item["subject"].rsplit("#", 1)[-1],
+                "amount": item["amount"],
+                "decided_on": item["decided_on"],
+                "disclosed_on": item["disclosed_on"],
+                "missing": missing,
+                "evidence": item["evidence"],
+            }
+        )
+    records.sort(key=lambda row: (-len(row["missing"]), row["id"]))
+    return {
+        "entity": entity,
+        "period": period,
+        "total": len(records),
+        "with_gaps": sum(1 for row in records if row["missing"]),
+        "records": records,
+    }
+
+
+def _submit_fact(runtime, arguments):
+    """候选事实进待核队列，不进主图。写之前先确认原文那一行确实存在并读出片段，
+    否则等于允许编造证据。"""
+    from datetime import datetime
+
+    from core.locate import _snippet
+
+    doc = arguments["evidence_doc"]
+    line = arguments["evidence_line"]
+    path = BASE / doc if not Path(doc).is_absolute() else Path(doc)
+    snippet = _snippet(path, line)
+    item = {
+        "submitted_at": datetime.now().isoformat(timespec="seconds"),
+        "reference": arguments["reference"],
+        "subject": arguments["subject"],
+        "amount": arguments.get("amount"),
+        "decided_on": arguments.get("decided_on"),
+        "evidence_doc": doc,
+        "evidence_line": line,
+        "evidence_snippet": snippet,
+        "reason": arguments["reason"],
+        "status": "pending",
+    }
+    target = BASE / "data" / "review" / "candidates.jsonl"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(item, ensure_ascii=False) + "\n")
+    return {"status": "pending", "queued": str(target.relative_to(BASE)), "fact": item}
+
+
+def _as_float(value):
+    return float(value) if value is not None else None
+
+
+def _as_text(value):
+    return str(value) if value is not None else None
 
 
 def _hint(runtime, name, arguments, message):
@@ -337,6 +540,16 @@ def _dispatch(runtime, name, arguments):
             {**item, "evidence": _record_evidence(runtime.graph, item.get("refs") or [])}
             for item in items
         ]
+    if name == "find_by_reference":
+        return _find_by_reference(runtime, arguments["reference"], arguments.get("limit", 5))
+    if name == "read_excerpt":
+        return _read_excerpt(runtime, arguments["doc"], arguments["line"], arguments.get("span", 1))
+    if name == "investigation_gaps":
+        return _investigation_gaps(
+            runtime, arguments["entity_id"], arguments.get("start"), arguments.get("end")
+        )
+    if name == "submit_fact":
+        return _submit_fact(runtime, arguments)
     if name == "fetch_annual_report":
         return _fetch_annual_report(runtime, arguments["code"], arguments.get("year"))
     if name == "fetch_company_metrics":
@@ -394,10 +607,18 @@ def call_tool(runtime, name, arguments):
     try:
         with guard:
             data = _dispatch(runtime, name, arguments)
-    except (ToolError, ValueError) as error:
+    except (ToolError, ValueError, LookupError) as error:
         return {"ok": False, "error": str(error), "hint": _hint(runtime, name, arguments, str(error))}
     except (OSError, TimeoutError, ConnectionError) as error:
         raise TransientError(f"{name} 瞬时失败：{error}") from error
+    except Exception as error:
+        # 工具内部的意外不该终止整场调查。转成结构化错误让模型自己改参数或换路，
+        # 上层只对瞬时故障重试，对业务失败不重试。
+        return {
+            "ok": False,
+            "error": f"{type(error).__name__}: {error}",
+            "hint": f"这个工具内部出错，不要原样重试。换个思路或换参数再试一次。",
+        }
 
     # 动作被拒是正常业务结果，原样返回，不算工具故障。
     if name == "execute_action" and isinstance(data, dict) and data.get("ok") is False:

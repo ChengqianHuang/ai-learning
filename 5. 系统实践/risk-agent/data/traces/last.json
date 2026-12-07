@@ -1,0 +1,239 @@
+{
+  "question": "招商银行有多少条处罚记录？哪些缺关键字段？",
+  "started": "2026-12-07T21:19:58",
+  "turns": 10,
+  "tokens": 12396,
+  "tools": [
+    "resolve_entity",
+    "list_risk_signals",
+    "investigation_gaps",
+    "find_by_reference",
+    "entity_profile",
+    "fetch_annual_report",
+    "search_disclosure",
+    "related_events"
+  ],
+  "failed": 0,
+  "steps": [
+    {
+      "turn": 1,
+      "tool": "resolve_entity",
+      "arguments": {
+        "keyword": "招商银行"
+      },
+      "ok": true,
+      "ms": 3,
+      "refs": [],
+      "summary": "resolve_entity 返回 4 个字段",
+      "error": ""
+    },
+    {
+      "turn": 2,
+      "tool": "list_risk_signals",
+      "arguments": {
+        "entity_id": "http://example.org/risk#node_C06"
+      },
+      "ok": true,
+      "ms": 10,
+      "refs": [],
+      "summary": "list_risk_signals 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 2,
+      "tool": "investigation_gaps",
+      "arguments": {
+        "end": "2026-12-31",
+        "entity_id": "http://example.org/risk#node_C06",
+        "start": "2015-01-01"
+      },
+      "ok": true,
+      "ms": 14,
+      "refs": [],
+      "summary": "investigation_gaps 返回 5 个字段",
+      "error": ""
+    },
+    {
+      "turn": 3,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "豫金罚决字〔2026〕2号"
+      },
+      "ok": true,
+      "ms": 5931,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
+    },
+    {
+      "turn": 3,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "鲁金罚决字〔2025〕28号"
+      },
+      "ok": true,
+      "ms": 5934,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
+    },
+    {
+      "turn": 3,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "金罚决字〔2025〕8号"
+      },
+      "ok": true,
+      "ms": 5936,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
+    },
+    {
+      "turn": 4,
+      "tool": "entity_profile",
+      "arguments": {
+        "entity_id": "http://example.org/risk#node_S004"
+      },
+      "ok": true,
+      "ms": 42,
+      "refs": [],
+      "summary": "entity_profile 返回 9 个字段",
+      "error": ""
+    },
+    {
+      "turn": 4,
+      "tool": "entity_profile",
+      "arguments": {
+        "entity_id": "http://example.org/risk#node_S002"
+      },
+      "ok": true,
+      "ms": 58,
+      "refs": [],
+      "summary": "entity_profile 返回 9 个字段",
+      "error": ""
+    },
+    {
+      "turn": 5,
+      "tool": "fetch_annual_report",
+      "arguments": {
+        "code": "600036",
+        "year": "2025"
+      },
+      "ok": true,
+      "ms": 28892,
+      "refs": [],
+      "summary": "fetch_annual_report 返回 7 个字段",
+      "error": ""
+    },
+    {
+      "turn": 6,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225047590",
+        "query": "处罚 金额 60万元 290万元 30万元",
+        "top_k": 8
+      },
+      "ok": true,
+      "ms": 81,
+      "refs": [],
+      "summary": "search_disclosure 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 6,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225047590",
+        "query": "行政处罚 罚金 决定日 金融监管总局",
+        "top_k": 8
+      },
+      "ok": true,
+      "ms": 84,
+      "refs": [],
+      "summary": "search_disclosure 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 7,
+      "tool": "search_disclosure",
+      "arguments": {
+        "query": "招商银行 行政处罚 罚金 决定书",
+        "top_k": 6
+      },
+      "ok": true,
+      "ms": 96,
+      "refs": [],
+      "summary": "search_disclosure 返回 6 条",
+      "error": ""
+    },
+    {
+      "turn": 7,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225047590",
+        "query": "行政处罚",
+        "top_k": 8
+      },
+      "ok": true,
+      "ms": 104,
+      "refs": [],
+      "summary": "search_disclosure 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225047590",
+        "query": "银行",
+        "top_k": 3
+      },
+      "ok": true,
+      "ms": 97,
+      "refs": [],
+      "summary": "search_disclosure 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225047590",
+        "query": "罚款",
+        "top_k": 8
+      },
+      "ok": true,
+      "ms": 101,
+      "refs": [],
+      "summary": "search_disclosure 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 9,
+      "tool": "related_events",
+      "arguments": {
+        "depth": 2,
+        "entity_id": "http://example.org/risk#node_C06"
+      },
+      "ok": true,
+      "ms": 1,
+      "refs": [],
+      "summary": "related_events 返回 3 条",
+      "error": ""
+    },
+    {
+      "turn": 9,
+      "tool": "find_by_reference",
+      "arguments": {
+        "limit": 20,
+        "reference": "金罚决字"
+      },
+      "ok": true,
+      "ms": 70,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
+    }
+  ]
+}

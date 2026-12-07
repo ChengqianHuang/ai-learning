@@ -775,6 +775,48 @@ verify(graph, evidence, path)           # 核对原文该行是否还是那段�
 
 案例验证里每个证据都跑一次 `verify`，七步之外单独多一条「证据定位核对」。
 
+## 调查 Agent 的决策空间
+
+四个工具把「查什么」变成可选动作：
+
+```
+investigation_gaps(entity, start?, end?)   列出每条记录缺哪些字段
+find_by_reference(reference)               按文号查图 + 查语料
+read_excerpt(doc, line, span?)             读原文指定行附近
+submit_fact(reference, subject, ...)       候选事实进待核队列，不进主图
+```
+
+`investigation_gaps` 是入口：模型先看缺什么，再决定按文号查还是读原文，而不是凭印象猜。
+
+`submit_fact` 不直接改图。写入前会读一遍原文那一行，片段从文件取——编造的证据提交不进去。
+
+### 轨迹
+
+每次工具调用记一行（`core/trace.py`），落在 `data/traces/last.json`：
+
+```
+T2  investigation_gaps    14ms   5 个字段
+T3  find_by_reference   5931ms   4 个字段
+T5  fetch_annual_report  28892ms   7 个字段
+```
+
+一次真实调查的轨迹：
+
+```
+10 轮 / 17 步 / 0 失败 / 12396 tokens / 8 个工具
+list_risk_signals(0 条) → investigation_gaps → find_by_reference ×3
+→ entity_profile ×2 → fetch_annual_report → search_disclosure ×5
+→ related_events → find_by_reference
+```
+
+这段序列说明它确实在根据结果调整：信号为空才去查缺口，按文号查不到才去抓年报。
+
+### 一个真 bug
+
+第一版跑真实调查时中止了：`fetch_annual_report` 内部抛 `LookupError`，`call_tool` 只捕获 `ToolError` 和 `ValueError`，异常直接穿透到 CLI，整场调查结束。
+
+改法：`LookupError` 加进业务失败分支，再加一层 `except Exception` 兜底，全部转成结构化错误。工具内部的意外不该终止调查——让模型自己换路。
+
 ## 一次实际运行
 
 ```
