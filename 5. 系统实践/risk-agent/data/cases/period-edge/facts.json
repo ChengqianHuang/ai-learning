@@ -1,0 +1,36 @@
+{
+  "case": "period-edge",
+  "note": "恰在期间结束日的决定归下一期，含首不含尾。",
+  "companies": {
+    "A": {
+      "name": "博远医疗器械有限公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "P1",
+      "reference": "苏罚字〔2025〕069号",
+      "subject": "A",
+      "amount": 250000,
+      "decided_on": "2025-06-30",
+      "disclosed_on": "2025-07-02",
+      "reason": "医疗器械经营许可违规",
+      "source": "docs/P1.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    },
+    {
+      "id": "P2",
+      "reference": "苏罚字〔2025〕071号",
+      "subject": "A",
+      "amount": 150000,
+      "decided_on": "2025-07-01",
+      "disclosed_on": "2025-07-03",
+      "reason": "产品说明书不合规",
+      "source": "docs/P2.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    }
+  ]
+}

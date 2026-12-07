@@ -1,0 +1,850 @@
+@prefix : <http://example.org/risk#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/risk> a owl:Ontology ;
+    rdfs:label "企业风险情报本体" ;
+    rdfs:comment "按领域拆成模块，此文件只放跨域共用的主体、证据、动作与审计。" ;
+    owl:imports <http://example.org/risk/corporate>,
+        <http://example.org/risk/penalty> ;
+    owl:versionInfo "0.2.0" .
+
+<http://example.org/risk#case_decision_深银罚字〔2025〕007号> a :行政处罚 ;
+    :事由 "违规办理商业保理业务" ;
+    :公开文号 "深银罚字〔2025〕007号" ;
+    :决定日期 "2025-05-10"^^xsd:date ;
+    :披露日期 "2025-05-15"^^xsd:date ;
+    :来源 :case_evidence_D-B ;
+    :涉及主体 :case_H2 ;
+    :涉案金额 1200000.00 ;
+    :记录名称 "深银罚字〔2025〕007号" .
+
+<http://example.org/risk#case_decision_深银罚字〔2025〕011号> a :行政处罚 ;
+    :事由 "账户管理违规" ;
+    :公开文号 "深银罚字〔2025〕011号" ;
+    :披露日期 "2025-07-01"^^xsd:date ;
+    :来源 :case_evidence_D-D ;
+    :涉及主体 :case_H2 ;
+    :记录名称 "深银罚字〔2025〕011号" .
+
+<http://example.org/risk#case_decision_金罚决字〔2025〕001号> a :行政处罚 ;
+    :事由 "未按规定履行客户身份识别义务" ;
+    :公开文号 "金罚决字〔2025〕001号" ;
+    :决定日期 "2025-03-15"^^xsd:date ;
+    :披露日期 "2025-06-01"^^xsd:date ;
+    :来源 :case_evidence_D-A,
+        :case_evidence_D-A-correction,
+        :case_evidence_D-A-reprint ;
+    :涉及主体 :case_H1 ;
+    :涉案金额 600000.00 ;
+    :记录名称 "金罚决字〔2025〕001号" .
+
+<http://example.org/risk#case_decision_金罚决字〔2025〕009号> a :行政处罚 ;
+    :事由 "关联交易管理不到位" ;
+    :公开文号 "金罚决字〔2025〕009号" ;
+    :决定日期 "2025-04-01"^^xsd:date ;
+    :披露日期 "2025-04-08"^^xsd:date ;
+    :来源 :case_evidence_D-C ;
+    :涉及主体 :case_H3 ;
+    :涉案金额 500000.00 ;
+    :记录名称 "金罚决字〔2025〕009号" .
+
+:业务活动 a owl:Class .
+
+:主体范围 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:主营业务 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:事件事实 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:事件日期 a owl:DatatypeProperty ;
+    rdfs:comment "事件发生的日期。语义不明时保留原值，具体含义看 :日期语义。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:date .
+
+:事件状态 a owl:DatatypeProperty ;
+    rdfs:comment "审理中、已结案、执行中等。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:事件类型 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:事由 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:交易代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:交易双方 a owl:ObjectProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range :主体 .
+
+:交易所 a owl:Class .
+
+:交易类型 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:string .
+
+:交易金额 a owl:DatatypeProperty ;
+    rdfs:domain :关联交易 ;
+    rdfs:range xsd:decimal .
+
+:任职人 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :自然人 .
+
+:任职公司 a owl:ObjectProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range :公司 .
+
+:允许角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:公告日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:公开文号 a owl:DatatypeProperty ;
+    rdfs:comment "处罚决定书编号、案号等，用于外部核验。" ;
+    rdfs:range xsd:string .
+
+:关系类型 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:关系终点 a owl:ObjectProperty ;
+    rdfs:comment "对应关系的终点。" .
+
+:关系说明 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:关系起点 a owl:ObjectProperty ;
+    rdfs:comment "非股权、非任职类关系的起点：业务归属、证券、控制状态等。" .
+
+:内容哈希 a owl:DatatypeProperty ;
+    rdfs:comment "取值内容的哈希。相同即为同一版，重复抓取不该产生新版本。" ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:string .
+
+:决定文书 a owl:DatatypeProperty ;
+    rdfs:comment "案号或处罚决定书编号。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:string .
+
+:决定日期 a owl:DatatypeProperty ;
+    rdfs:comment "决定书作出日。按「期间内作出的决定」统计时用它，不得由披露日推定。" ;
+    rdfs:domain :行政处罚 ;
+    rdfs:range xsd:date .
+
+:决议日期 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:date .
+
+:凭证佐证 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:分支机构 a owl:Class,
+        owl:ObjectProperty ;
+    rdfs:comment "按名称前缀推断的隶属关系，与 :持股 区分：它不代表股权，只用于把分行的处罚归到总行名下统计。" ;
+    rdfs:domain :主体 ;
+    rdfs:range :主体 ;
+    rdfs:subClassOf :公司 .
+
+:别名 a owl:DatatypeProperty ;
+    rdfs:comment "简称、品牌名，用于实体对齐。" ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string .
+
+:前一版本 a owl:ObjectProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range :文档 .
+
+:动作名称 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:动作理由 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:匿名股东 a owl:Class ;
+    rdfs:comment "年报以「其他股东」等匿名方式披露的合计。" .
+
+:占总股本比例 a owl:DatatypeProperty ;
+    rdfs:comment "0 到 1。" ;
+    rdfs:range xsd:decimal .
+
+:原文单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:原文数值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:原文片段 a owl:DatatypeProperty ;
+    rdfs:comment "从原文里实际读到的文字。不能手写，否则定位就成了装饰。" ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:string .
+
+:参与对象 a owl:DatatypeProperty ;
+    rdfs:domain :企业事件 ;
+    rdfs:range xsd:string .
+
+:参与角色集 a owl:ObjectProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range :参与角色 .
+
+:发票对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:发票记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:发行证券 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:发起时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:发起核查 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:发起角色 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:取得日期 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:date .
+
+:取得时间 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:dateTime .
+
+:合同记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:同一主体 a owl:ObjectProperty ;
+    rdfs:label "同一主体" ;
+    rdfs:comment "两个 IRI 指同一实体。只由人工确认后写入，不做自动合并。" .
+
+:同一商业过程 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:名义持有 a owl:Class ;
+    rdfs:label "名义持有" ;
+    rdfs:comment "托管机构或名义登记机构代持，穿透时不能直接当实际权益。" ;
+    rdfs:subClassOf :股权 .
+
+:名义持有机构 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:名称 a owl:DatatypeProperty ;
+    rdfs:domain :主体 ;
+    rdfs:range xsd:string .
+
+:后续执行 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:后续诉讼 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:失效日期 a owl:DatatypeProperty ;
+    rdfs:comment "为空表示仍在生效。" ;
+    rdfs:range xsd:date .
+
+:姓名 a owl:DatatypeProperty ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string .
+
+:官网 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:anyURI .
+
+:实际控制人 a owl:Class ;
+    rdfs:comment "可以是自然人、政府机构或企业。" ;
+    rdfs:subClassOf :治理关系 .
+
+:审批人 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批备注 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批时间 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:审批状态 a owl:DatatypeProperty ;
+    rdfs:comment "pending / approved / denied 三态之一。" ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+:对齐依据 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:履约对应合同 a owl:Class ;
+    rdfs:subClassOf :记录关系 .
+
+:币种 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:市场代码 a owl:DatatypeProperty ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:引用文档 a owl:ObjectProperty ;
+    rdfs:comment "证据指向具体版本的文档。更正后旧证据仍指向旧版本，这就是能复现历史结论的原因。" ;
+    rdfs:domain :证据 ;
+    rdfs:range :文档 .
+
+:归属待核 a owl:DatatypeProperty ;
+    rdfs:comment "缺受罚方角色时为 true，说明事件挂在样本公司名下只是兜底，不是决定书列明的受罚主体。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:boolean .
+
+:归属行业 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:成立口径 a owl:DatatypeProperty ;
+    rdfs:comment "解释成立日期的语义：整体变更、前身注册、工商登记等。" ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:成立日期 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:date .
+
+:所属样本公司 a owl:ObjectProperty ;
+    rdfs:range :上市公司 .
+
+:所属记录 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :业务记录 .
+
+:执行动作 a owl:ObjectProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range :动作 .
+
+:执行案件 a owl:Class ;
+    rdfs:comment "强制执行案件，通常承接诉讼记录。" ;
+    rdfs:subClassOf :事件 .
+
+:执行结果 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .
+
+:批准增资 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:投资账户 a owl:Class ;
+    rdfs:comment "基金、资管计划、券商账户等持股主体。" .
+
+:报告年度 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:integer .
+
+:披露所有权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:披露持股 a owl:Class ;
+    rdfs:label "披露持股" ;
+    rdfs:comment "年报表列披露的股东持股，含名义持有人整行。" ;
+    rdfs:subClassOf :股权 .
+
+:披露日期 a owl:DatatypeProperty ;
+    rdfs:comment "公司对外披露日。按「期间内披露」统计时用它。与决定日、生效日三者互不替代。" ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:date .
+
+:担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:担保金额 a owl:DatatypeProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range xsd:decimal .
+
+:持股人 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :主体 .
+
+:持股比例 a owl:DatatypeProperty ;
+    rdfs:comment "0 到 1 之间的小数。" ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal .
+
+:挂牌 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:指标主体 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :主体 .
+
+:指标名称 a owl:DatatypeProperty ;
+    rdfs:domain :指标 ;
+    rdfs:range xsd:string .
+
+:控制状态 a owl:Class ;
+    rdfs:comment "年报明确披露的控制状态，用于承载「无控股股东」这类否定断言。" ;
+    rdfs:subClassOf :治理关系 .
+
+:控股股东 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:操作人 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:string .
+
+:操作时间 a owl:DatatypeProperty ;
+    rdfs:domain :审计记录 ;
+    rdfs:range xsd:dateTime .
+
+:政府机构 a owl:Class ;
+    rdfs:comment "国资委等可作为实际控制人的机构。" ;
+    rdfs:subClassOf :主体 .
+
+:文档位置 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:文档标题 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:string .
+
+:日期语义 a owl:DatatypeProperty ;
+    rdfs:comment "裁判日、披露日、担保起始日、开票日等，同一字段在不同记录里含义不同。" ;
+    rdfs:range xsd:string .
+
+:曾用名 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:期末日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:来源 a owl:ObjectProperty ;
+    rdfs:comment "任何一条断言都应挂证据，否则无法回溯。" ;
+    rdfs:range :证据 .
+
+:来源地址 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:anyURI .
+
+:来源链接 a owl:DatatypeProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range xsd:anyURI .
+
+:标准值 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:decimal .
+
+:标准单位 a owl:DatatypeProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range xsd:string .
+
+:标记风险 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:法定代表人 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:注册地 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:注册地址 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:注册资本 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:decimal .
+
+:涉及主体 a owl:ObjectProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range :主体 .
+
+:涉案金额 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:decimal .
+
+:版本号 a owl:DatatypeProperty ;
+    rdfs:comment "同一地址从 1 递增。历史版本保留，不删除。" ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:integer .
+
+:物流记录 a owl:Class ;
+    rdfs:subClassOf :业务记录 .
+
+:生效日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:目标实体 a owl:ObjectProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range :主体 .
+
+:直接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:确认人 a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+:确认日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:粒度 a owl:DatatypeProperty ;
+    rdfs:comment "个案、单笔披露、开票批次汇总、履约汇总等，决定这条记录能不能和别的记录逐项比对。" ;
+    rdfs:range xsd:string .
+
+:纳入合并 a owl:Class ;
+    rdfs:label "纳入合并" ;
+    rdfs:comment "合并报表范围，和持股比例不是同一件事：51% 也可能不合并。" ;
+    rdfs:subClassOf :股权 .
+
+:经营业务 a owl:Class ;
+    rdfs:subClassOf :业务关联 .
+
+:经营异常 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:经营状态 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:统一社会信用代码 a owl:DatatypeProperty ;
+    rdfs:comment "公司的唯一标识，优先于名称用于实体对齐。" ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:职务 a owl:DatatypeProperty ;
+    rdfs:domain :任职 ;
+    rdfs:range xsd:string .
+
+:股数 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:舆情事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:英文名称 a owl:DatatypeProperty ;
+    rdfs:domain :公司 ;
+    rdfs:range xsd:string .
+
+:范围名称 a owl:DatatypeProperty ;
+    rdfs:domain :统计范围 ;
+    rdfs:range xsd:string .
+
+:董事长 a owl:Class ;
+    rdfs:subClassOf :治理关系 .
+
+:行业 a owl:Class .
+
+:行号 a owl:DatatypeProperty ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:integer .
+
+:表决权 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:被投公司 a owl:ObjectProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range :公司 .
+
+:被担保人 a owl:ObjectProperty ;
+    rdfs:domain :担保 ;
+    rdfs:range :主体 .
+
+:观察日期 a owl:DatatypeProperty ;
+    rdfs:comment "快照截面，区别于生效日期。",
+        "快照截面，区别于记录日期。" ;
+    rdfs:range xsd:date .
+
+:观测指标 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :指标 .
+
+:观测范围 a owl:ObjectProperty ;
+    rdfs:domain :指标观测 ;
+    rdfs:range :统计范围 .
+
+:角色主体 a owl:ObjectProperty ;
+    rdfs:domain :参与角色 ;
+    rdfs:range :主体 .
+
+:角色名称 a owl:DatatypeProperty ;
+    rdfs:comment "买方、卖方、担保方、被处罚人等。" ;
+    rdfs:domain :参与角色 ;
+    rdfs:range xsd:string .
+
+:认缴金额 a owl:DatatypeProperty ;
+    rdfs:domain :股权 ;
+    rdfs:range xsd:decimal .
+
+:记录名称 a owl:DatatypeProperty ;
+    rdfs:comment "记录自己的名称。不复用 :名称，否则记录会被当成 :主体 实例。" ;
+    rdfs:range xsd:string .
+
+:记录日期 a owl:DatatypeProperty ;
+    rdfs:range xsd:date .
+
+:记录状态 a owl:DatatypeProperty ;
+    rdfs:domain :业务记录 ;
+    rdfs:range xsd:string .
+
+:记录说明 a owl:DatatypeProperty ;
+    rdfs:comment "记录描述。不复用 :事由，否则记录会被当成 :事件 实例。" ;
+    rdfs:range xsd:string .
+
+:证件标识 a owl:DatatypeProperty ;
+    rdfs:comment "脱敏后的身份标识，用于消歧，不存完整证件号。" ;
+    rdfs:domain :自然人 ;
+    rdfs:range xsd:string .
+
+:证券类型 a owl:DatatypeProperty ;
+    rdfs:comment "A、H、H人民币柜台、优先股等。" ;
+    rdfs:domain :证券 ;
+    rdfs:range xsd:string .
+
+:证据定位 a owl:ObjectProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range :定位 .
+
+:诉讼 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:请求复核 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:通知责任人 a owl:Class ;
+    rdfs:subClassOf :动作 .
+
+:金额 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:金额类型 a owl:DatatypeProperty ;
+    rdfs:comment "罚款、担保金额、损失赔偿等，金额不能脱离语义比较。" ;
+    rdfs:range xsd:string .
+
+:间接持股 a owl:Class ;
+    rdfs:label "间接持股" ;
+    rdfs:subClassOf :股权 .
+
+:间接比例 a owl:DatatypeProperty ;
+    rdfs:range xsd:decimal .
+
+:需人工确认 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:boolean .
+
+:非上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:非合并权益 a owl:Class ;
+    rdfs:label "非合并权益" ;
+    rdfs:subClassOf :股权 .
+
+:页码 a owl:DatatypeProperty ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:integer .
+
+:风险等级 a owl:DatatypeProperty ;
+    rdfs:domain :动作 ;
+    rdfs:range xsd:string .
+
+<http://example.org/risk/contract> a owl:Ontology ;
+    rdfs:label "合同与交易凭证域" ;
+    rdfs:comment "合同、发票、物流三类凭证，以及把凭证串成商业过程的记录关系。" .
+
+<http://example.org/risk/governance> a owl:Ontology ;
+    rdfs:label "股权与治理域" ;
+    rdfs:comment "区分名义持有、实际控制、控股股东、代持、合并范围。这些是不同断言，不能合并成一个「持股」。" .
+
+<http://example.org/risk/market> a owl:Ontology ;
+    rdfs:label "行业、业务与证券市场域" .
+
+<http://example.org/risk/metric> a owl:Ontology ;
+    rdfs:label "指标观测域" ;
+    rdfs:comment "指标建成独立观测记录，带年度、口径、原文数值和证据，不挂成实体上的字面量。" .
+
+:case_H3 a :公司 ;
+    :名称 "华信商业保理（集团）有限公司" .
+
+:case_evidence_D-A a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 4 行「罚款金额人民币捌拾万元整」" ;
+    :文档标题 "docs/A_amount.md" ;
+    :证据定位 :定位_e06120acd16f .
+
+:case_evidence_D-A-correction a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 4 行「罚款金额更正为人民币陆拾万元整」" ;
+    :文档标题 "docs/A_correction.md" ;
+    :证据定位 :定位_46e2ab9c3d9d .
+
+:case_evidence_D-A-reprint a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 5 行「本报道转载自金融监管总局官网」" ;
+    :文档标题 "docs/A_reprint.md" ;
+    :证据定位 :定位_df93f2b9e2ef .
+
+:case_evidence_D-B a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 4 行「罚款金额人民币壹佰贰拾万元整」" ;
+    :文档标题 "docs/B_branch.md" ;
+    :证据定位 :定位_ff0b8be9490a .
+
+:case_evidence_D-C a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 4 行「罚款金额人民币伍拾万元整」" ;
+    :文档标题 "docs/C_namesake.md" ;
+    :证据定位 :定位_14a6801f4180 .
+
+:case_evidence_D-D a :证据 ;
+    :取得日期 "2026-12-07"^^xsd:date ;
+    :文档位置 "第 4 行「该笔处罚未披露罚款金额及决定日期」" ;
+    :文档标题 "docs/D_nodate.md" ;
+    :证据定位 :定位_e38067eb3189 .
+
+:上市公司 a owl:Class ;
+    rdfs:subClassOf :公司 .
+
+:定位_14a6801f4180 a :定位 ;
+    :原文片段 "罚款金额人民币伍拾万元整（500,000 元）。" ;
+    :行号 4 .
+
+:定位_46e2ab9c3d9d a :定位 ;
+    :原文片段 "罚款金额更正为人民币陆拾万元整（600,000 元）。" ;
+    :行号 4 .
+
+:定位_df93f2b9e2ef a :定位 ;
+    :原文片段 "被处罚机构：华信商业保理有限公司" ;
+    :行号 5 .
+
+:定位_e06120acd16f a :定位 ;
+    :原文片段 "罚款金额人民币捌拾万元整（800,000 元）。" ;
+    :行号 4 .
+
+:定位_e38067eb3189 a :定位 ;
+    :原文片段 "被处罚机构：华信商业保理有限公司深圳分公司" ;
+    :行号 4 .
+
+:定位_ff0b8be9490a a :定位 ;
+    :原文片段 "罚款金额人民币壹佰贰拾万元整（1,200,000 元）。" ;
+    :行号 4 .
+
+<http://example.org/risk/corporate> a owl:Ontology ;
+    rdfs:label "企业关系域" ;
+    rdfs:comment "股权、任职、担保、关联交易。关系具体化为类，携带比例、金额、时间与证据。" .
+
+<http://example.org/risk/penalty> a owl:Ontology ;
+    rdfs:label "处罚与事件域" ;
+    rdfs:comment "带时间点的事实，区别于长期持有的关系。" .
+
+:case_H1 a :公司 ;
+    :名称 "华信商业保理有限公司" .
+
+:case_H2 a :公司 ;
+    :分支机构 :case_H1 ;
+    :名称 "华信商业保理有限公司深圳分公司" .
+
+:指标 a owl:Class ;
+    rdfs:comment "指标是易变枚举，建成个体而非属性名。" .
+
+:统计范围 a owl:Class ;
+    rdfs:comment "合并、母公司、集团含派遣等口径。" .
+
+:任职 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:关联交易 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:担保 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:自然人 a owl:Class ;
+    rdfs:subClassOf :主体 .
+
+:证券 a owl:Class ;
+    rdfs:comment "上市证券。交易代码是文本，保留前导零。" .
+
+:关系 a owl:Class ;
+    rdfs:label "关系" ;
+    rdfs:comment "需要携带比例、金额、时间与证据的关系，建成类而不是二元属性。" .
+
+:参与角色 a owl:Class ;
+    rdfs:label "参与角色" ;
+    rdfs:comment "同一记录可以有多个参与方，各自带角色名，所以角色单独成节点。" .
+
+:审计记录 a owl:Class ;
+    rdfs:label "审计记录" ;
+    rdfs:comment "每次动作执行留一条，不随图谱重建丢失。" .
+
+:业务关联 a owl:Class ;
+    rdfs:label "业务关联" ;
+    rdfs:comment "主体与行业、业务、证券、交易所之间的归属关系。" .
+
+:企业事件 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:治理关系 a owl:Class ;
+    rdfs:label "治理关系" ;
+    rdfs:comment "身份与控制关系，不是持股比例关系。" .
+
+:行政处罚 a owl:Class ;
+    rdfs:subClassOf :事件 .
+
+:业务记录 a owl:Class ;
+    rdfs:label "业务记录" ;
+    rdfs:comment "带日期语义、金额语义、参与角色和证据的业务凭证。" .
+
+:记录关系 a owl:Class ;
+    rdfs:label "记录关系" ;
+    rdfs:comment "凭证之间的时序、对应和同一商业过程关系。" .
+
+:文档 a owl:Class ;
+    rdfs:label "文档" ;
+    rdfs:comment "外部来源的一份文档。按内容哈希区分版本：同一地址内容变了就是新版本，不是覆盖。" .
+
+:指标观测 a owl:Class ;
+    rdfs:label "指标观测" .
+
+:股权 a owl:Class ;
+    rdfs:subClassOf :关系 .
+
+:定位 a owl:Class ;
+    rdfs:label "定位" ;
+    rdfs:comment "证据在原文里的坐标。页码与行号至少有一个，原文片段存实际读到的文字，用于核对。" .
+
+:证据 a owl:Class ;
+    rdfs:label "证据" ;
+    rdfs:comment "一条断言的出处：哪份文档、哪个位置、何时取得。" .
+
+:事件 a owl:Class ;
+    rdfs:label "事件" .
+
+:主体 a owl:Class ;
+    rdfs:label "主体" ;
+    rdfs:comment "可以持有权益、承担义务的实体。" .
+
+:动作 a owl:Class ;
+    rdfs:label "动作" ;
+    rdfs:comment "受控的业务动作，带风险等级、所需角色和确认要求。" .
+
+:公司 a owl:Class ;
+    rdfs:subClassOf :主体 .
+

@@ -1,0 +1,15 @@
+{
+  "case": "multi-party",
+  "note": "一份决定两个受罚方，各自计份数，金额不分摊。",
+  "period": null,
+  "expect": {
+    "A": {
+      "count": 1,
+      "shared": true
+    },
+    "B": {
+      "count": 1,
+      "shared": true
+    }
+  }
+}

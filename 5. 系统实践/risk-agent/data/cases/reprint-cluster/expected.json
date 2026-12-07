@@ -1,0 +1,11 @@
+{
+  "case": "reprint-cluster",
+  "note": "同一份决定被五个来源转载，只算一份。",
+  "period": null,
+  "expect": {
+    "A": {
+      "count": 1,
+      "known": 300000
+    }
+  }
+}

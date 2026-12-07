@@ -1,0 +1,13 @@
+{
+  "case": "missing-amount",
+  "note": "两份决定都有日期，一份金额缺失。份数照算，金额单列。",
+  "period": null,
+  "expect": {
+    "A": {
+      "count": 2,
+      "known": 600000,
+      "unknown": 1,
+      "signal": true
+    }
+  }
+}

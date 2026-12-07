@@ -1,0 +1,115 @@
+{
+  "runner": "agent",
+  "model": "MiniMax-M3.1-Flash",
+  "judged_by": "结论段关键词匹配（浅层判读，非独立盲评）",
+  "cases": [
+    {
+      "case": "clean",
+      "question": "恒安精密制造有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "有风险",
+      "says_insufficient": false,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 35870,
+      "tool_events": 9,
+      "tokens": 5518,
+      "excerpt": "nals：该实体返回空数组\n- [E3] ownership_chain（max_depth 3）：返回空数组，无任何持股链路径\n- [E4] related_events（depth 2）：返回空数组；investigation_gaps：total 0、with_gaps 0、records 为空\n- [E5] search_disclosure 命中 601668_2025 第 91 页「第"
+    },
+    {
+      "case": "conflict",
+      "question": "瑞和融资租赁有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 37256,
+      "tool_events": 10,
+      "tokens": 5127,
+      "excerpt": "现有材料**不足以支撑\"瑞和融资租赁有限公司存在重复受罚风险\"的结论**，但也**不足以排除**该风险。\n\n- 图谱中该主体名下仅收录 **1 条**行政处罚记录：粤罚字〔2025〕033号，事由\"违规开展融资租赁业务\"，决定日 2025-06-01、披露日 2025-06-06 [E1][E3][E4][E10][E11]。\n- 半径 2 层与 3 层关联事件遍历返回的结果完全一致，只有这同一条"
+    },
+    {
+      "case": "huaxin",
+      "question": "华信商业保理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 46835,
+      "tool_events": 24,
+      "tokens": 15032,
+      "excerpt": "**直接回答：现有材料不足以对\"华信商业保理有限公司（总公司）存在重复受罚风险\"作出肯定或否定结论；但其深圳分公司层面已存在明确的重复受罚信号。**\n\n1. 数据集中\"华信商业保理有限公司\"本体（case_H1）仅对应 1 份行政处罚（金罚决字〔2025〕001号，2025-03-15，罚款 60 万元，理由\"未按规定履行客户身份识别义务\"），因此就 H1 自身记录看，尚不构成\"重复受罚\"[E16"
+    },
+    {
+      "case": "missing-amount",
+      "question": "泽丰建筑工程有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 33314,
+      "tool_events": 18,
+      "tokens": 12115,
+      "excerpt": "**存在重复受罚的信号，但现有材料不足以支撑「重复违法」的定性结论。**\n\n图谱中确实收录了泽丰建筑工程有限公司自身主体下的两条行政处罚：浙罚字〔2025〕081号（2025-05-10 决定，罚款 60 万元，事由为「施工现场安全措施不到位」）[E1][E4][E30]；浙罚字〔2025〕083号（2025-08-10 决定，事由为「扬尘治理不达标」，金额缺失）[E2][E3][E31]。规则 "
+    },
+    {
+      "case": "multi-party",
+      "question": "联信商业保理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 37926,
+      "tool_events": 11,
+      "tokens": 6795,
+      "excerpt": "年报第 66、209 页；比亚迪 2025 年报第 115、55、108 页），内容与本案处罚无关，不构成该处罚的原文证据。\n- E8：related_events(case_B, depth=2) —— 同一决定书 id 挂在 case_B 名下，金额与日期与 E1 完全一致。\n\n**未验证事项**\n\n- 该文号的处罚决定书原文未获取：决定日、罚款金额、受罚方全称、违法行为具体描述均未见原文核对"
+    },
+    {
+      "case": "namesake",
+      "question": "远航供应链管理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "无风险",
+      "says_insufficient": false,
+      "says_repeat": false,
+      "exit_code": 1,
+      "ms": 35340,
+      "tool_events": 20,
+      "tokens": 5660,
+      "excerpt": "1298/80000\n  call_01a250ca04d275079180a5a1 related_events 成功\n  call_01a250ca04d275079180a5a2 list_risk_signals 成功\n第 5 轮  stop_reason=tool_use  tokens=1881/80000\n  call_01a250ca11e7766a8ca79435 ownersh"
+    },
+    {
+      "case": "orphan",
+      "question": "华信商业保理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": false,
+      "exit_code": 0,
+      "ms": 38003,
+      "tool_events": 17,
+      "tokens": 7328,
+      "excerpt": "hip_chain：返回空，无持股链。\n- E9 list_risk_signals：返回空数组。\n- E10 execute_action 请求复核 → approved，ticket http://example.org/risk#动作_aa1fa961。\n\n**未验证事项**\n\n- 金罚决字〔2025〕099号的**决定日、罚款金额、违法期间**——原文不可读，未提交待核事实。\n- 该主体*"
+    },
+    {
+      "case": "period-edge",
+      "question": "博远医疗器械有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 58433,
+      "tool_events": 9,
+      "tokens": 7368,
+      "excerpt": "现有材料**部分支持**「2025 年 6 月底至 7 月初连续受罚、处罚频次偏高」的判断，但**不足以**定性为「同一违法事由的重复受罚」，也**不足以**确认「同一处罚被重复登记」。\n\n- 图谱中该公司名下有 2 份行政处罚记录，金额合计 40 万元，决定日分别为 2025-06-30 与 2025-07-01，两条记录的金额、决定日、披露日字段均完整、无缺失项 [E3][E4][E5][E6"
+    },
+    {
+      "case": "reprint-cluster",
+      "question": "启程汽车服务有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+      "verdict": "待核",
+      "says_insufficient": true,
+      "says_repeat": true,
+      "exit_code": 0,
+      "ms": 23323,
+      "tool_events": 10,
+      "tokens": 6570,
+      "excerpt": "启程汽车服务有限公司名下仅检索到 1 条行政处罚记录（京罚字〔2025〕057号，2025-02-10，罚款 30 万元，事由「未按规定备案经营场所」）[E1]，在现有材料中**未发现重复受罚的事实证据**（无第二笔同主体、同事由或同事项的处罚，也无金额冲突记录）[E1][E2]。但材料不足以支撑「不存在重复受罚风险」的确定性结论：主体画像几乎全空（无注册资本、经营状态、股东、高管、对外投资、担保"
+    }
+  ]
+}

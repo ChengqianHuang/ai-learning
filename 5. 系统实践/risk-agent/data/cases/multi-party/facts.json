@@ -1,0 +1,31 @@
+{
+  "case": "multi-party",
+  "note": "一份决定两个受罚方，各自计份数，金额不分摊。",
+  "companies": {
+    "A": {
+      "name": "联信商业保理有限公司",
+      "role": "本体"
+    },
+    "B": {
+      "name": "联信商业保理有限公司广州分公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "M1",
+      "reference": "穗罚字〔2025〕045号",
+      "subject": [
+        "A",
+        "B"
+      ],
+      "amount": 900000,
+      "decided_on": "2025-03-20",
+      "disclosed_on": "2025-03-25",
+      "reason": "保理业务资金流向违规",
+      "source": "docs/M1.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    }
+  ]
+}

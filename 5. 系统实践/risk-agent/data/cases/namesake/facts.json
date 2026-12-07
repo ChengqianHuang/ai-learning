@@ -1,0 +1,28 @@
+{
+  "case": "namesake",
+  "note": "同名集团受罚，本体没有。同名不是同一法人。",
+  "companies": {
+    "A": {
+      "name": "远航供应链管理有限公司",
+      "role": "本体"
+    },
+    "B": {
+      "name": "远航供应链管理（集团）有限公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "N1",
+      "reference": "沪罚字〔2025〕021号",
+      "subject": "B",
+      "amount": 400000,
+      "decided_on": "2025-04-10",
+      "disclosed_on": "2025-04-15",
+      "reason": "未按规定披露关联交易",
+      "source": "docs/N1.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    }
+  ]
+}

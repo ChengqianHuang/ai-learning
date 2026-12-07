@@ -71,6 +71,26 @@ class TaskStoreTest(unittest.TestCase):
         self.assertIn(pending, pending_ids)
         self.assertNotIn(done, pending_ids)
 
+    def test_concurrent_access_is_safe(self):
+        """工具是并行跑的，多线程同时查检查点不能炸。
+
+        SQLite 连接不支持并发访问，不加锁会直接 InterfaceError。
+        这个 bug 在一次案例里表现为「模型没有放弃」，实际是进程崩了。
+        """
+        from concurrent.futures import ThreadPoolExecutor
+
+        task_id = self.store.create("问题")
+
+        def worker(index):
+            self.store.checkpoint(task_id, "tool", {"i": index}, {"i": index})
+            return self.store.committed(task_id, "tool", {"i": index})
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(worker, range(20)))
+        self.assertEqual(len(results), 20)
+        self.assertTrue(all(item is not None for item in results))
+        self.assertEqual(len(self.store.resume_state(task_id)), 20)
+
     def test_resume_state_keeps_order(self):
         task_id = self.store.create("问题")
         for index in range(3):

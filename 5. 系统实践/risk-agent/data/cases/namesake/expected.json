@@ -1,0 +1,14 @@
+{
+  "case": "namesake",
+  "note": "同名集团受罚，本体没有。同名不是同一法人。",
+  "period": null,
+  "expect": {
+    "A": {
+      "count": 0
+    },
+    "B": {
+      "count": 1,
+      "known": 400000
+    }
+  }
+}

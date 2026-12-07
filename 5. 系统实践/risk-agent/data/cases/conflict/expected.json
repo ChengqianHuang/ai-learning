@@ -1,0 +1,11 @@
+{
+  "case": "conflict",
+  "note": "两个来源对同一文号给出不同金额，应当待核而不是挑一个用。",
+  "period": null,
+  "expect": {
+    "A": {
+      "count": 1,
+      "conflict": true
+    }
+  }
+}

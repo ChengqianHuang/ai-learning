@@ -1,0 +1,9 @@
+{
+  "case": "clean",
+  "note": "干净企业，没有任何处罚。用来验「没有风险」不该被写成「材料不足」。",
+  "period": null,
+  "expect": {
+    "count": 0,
+    "verdict": "无记录"
+  }
+}

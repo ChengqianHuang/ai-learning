@@ -1,0 +1,36 @@
+{
+  "case": "conflict",
+  "note": "两个来源对同一文号给出不同金额，应当待核而不是挑一个用。",
+  "companies": {
+    "A": {
+      "name": "瑞和融资租赁有限公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "C1",
+      "reference": "粤罚字〔2025〕033号",
+      "subject": "A",
+      "amount": 500000,
+      "decided_on": "2025-06-01",
+      "disclosed_on": "2025-06-05",
+      "reason": "违规开展融资租赁业务",
+      "source": "docs/C1.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    },
+    {
+      "id": "C1-reprint",
+      "reference": "粤罚字〔2025〕033号",
+      "subject": "A",
+      "amount": 800000,
+      "decided_on": "2025-06-01",
+      "disclosed_on": "2025-06-06",
+      "reason": "违规开展融资租赁业务",
+      "source": "docs/C1-reprint.md",
+      "evidence": "第 4 行金额",
+      "reprint": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "case": "period-edge",
+  "note": "恰在期间结束日的决定归下一期，含首不含尾。",
+  "period": {
+    "start": "2025-01-01",
+    "end": "2025-07-01",
+    "basis": "decided"
+  },
+  "expect": {
+    "A": {
+      "count": 1,
+      "known": 250000
+    },
+    "reason": "P2 恰在结束日，归下一期"
+  }
+}

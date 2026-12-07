@@ -65,7 +65,9 @@ def _shape(graph, record, subject):
     decided = graph.value(record, RISK["决定日期"])
     disclosed = graph.value(record, RISK["披露日期"])
     event_date = graph.value(record, RISK["事件日期"])
-    amount = graph.value(record, RISK["涉案金额"])
+    amounts = {float(value) for value in graph.objects(record, RISK["涉案金额"])}
+    amount = max(amounts) if len(amounts) == 1 else None
+    conflict = len(amounts) > 1
     reasons = [str(value) for value in graph.objects(record, RISK["事由"])]
     pending = graph.value(record, RISK["归属待核"])
     return {
@@ -80,6 +82,7 @@ def _shape(graph, record, subject):
         "date_note": "日期未确证" if event_date is None else None,
         "reasons": reasons,
         "amount": float(amount) if amount is not None else None,
+        "amount_conflict": sorted(amounts) if conflict else None,
         "reference": str(graph.value(record, RISK["公开文号"]) or "") or None,
         "owner_pending": bool(pending) if pending is not None else False,
         "evidence": _evidence_of(graph, record),

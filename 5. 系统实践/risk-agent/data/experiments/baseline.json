@@ -1,0 +1,173 @@
+{
+  "runner": "baseline",
+  "cases": [
+    {
+      "case": "clean",
+      "entities": [
+        {
+          "entity": "恒安精密制造有限公司",
+          "verdict": "无记录",
+          "count": 0,
+          "known": 0,
+          "unknown": 0,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 87,
+      "calls": 0
+    },
+    {
+      "case": "conflict",
+      "entities": [
+        {
+          "entity": "瑞和融资租赁有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 0,
+          "unknown": 1,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 40,
+      "calls": 0
+    },
+    {
+      "case": "huaxin",
+      "entities": [
+        {
+          "entity": "华信商业保理（集团）有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 500000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        },
+        {
+          "entity": "华信商业保理有限公司",
+          "verdict": "重复受罚",
+          "count": 3,
+          "known": 1800000.0,
+          "unknown": 1,
+          "says_insufficient": false
+        },
+        {
+          "entity": "华信商业保理有限公司深圳分公司",
+          "verdict": "重复受罚",
+          "count": 2,
+          "known": 1200000.0,
+          "unknown": 1,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 45,
+      "calls": 0
+    },
+    {
+      "case": "missing-amount",
+      "entities": [
+        {
+          "entity": "泽丰建筑工程有限公司",
+          "verdict": "重复受罚",
+          "count": 2,
+          "known": 600000.0,
+          "unknown": 1,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 39,
+      "calls": 0
+    },
+    {
+      "case": "multi-party",
+      "entities": [
+        {
+          "entity": "联信商业保理有限公司广州分公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 900000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        },
+        {
+          "entity": "联信商业保理有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 900000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 42,
+      "calls": 0
+    },
+    {
+      "case": "namesake",
+      "entities": [
+        {
+          "entity": "远航供应链管理有限公司",
+          "verdict": "无记录",
+          "count": 0,
+          "known": 0,
+          "unknown": 0,
+          "says_insufficient": false
+        },
+        {
+          "entity": "远航供应链管理（集团）有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 400000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 38,
+      "calls": 0
+    },
+    {
+      "case": "orphan",
+      "entities": [
+        {
+          "entity": "华信商业保理有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 0,
+          "unknown": 1,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 45,
+      "calls": 0
+    },
+    {
+      "case": "period-edge",
+      "entities": [
+        {
+          "entity": "博远医疗器械有限公司",
+          "verdict": "重复受罚",
+          "count": 2,
+          "known": 400000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 38,
+      "calls": 0
+    },
+    {
+      "case": "reprint-cluster",
+      "entities": [
+        {
+          "entity": "启程汽车服务有限公司",
+          "verdict": "仅一次",
+          "count": 1,
+          "known": 300000.0,
+          "unknown": 0,
+          "says_insufficient": false
+        }
+      ],
+      "ms": 37,
+      "calls": 0
+    }
+  ],
+  "total_ms": 416
+}

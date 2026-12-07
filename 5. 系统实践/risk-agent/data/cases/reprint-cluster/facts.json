@@ -1,0 +1,72 @@
+{
+  "case": "reprint-cluster",
+  "note": "同一份决定被五个来源转载，只算一份。",
+  "companies": {
+    "A": {
+      "name": "启程汽车服务有限公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "R1-src0",
+      "reference": "京罚字〔2025〕057号",
+      "subject": "A",
+      "amount": 300000,
+      "decided_on": "2025-02-10",
+      "disclosed_on": "2025-02-14",
+      "reason": "未按规定备案经营场所",
+      "source": "docs/R1-src0.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    },
+    {
+      "id": "R1-src1",
+      "reference": "京罚字〔2025〕057号",
+      "subject": "A",
+      "amount": 300000,
+      "decided_on": "2025-02-10",
+      "disclosed_on": "2025-02-15",
+      "reason": "未按规定备案经营场所",
+      "source": "docs/R1-src1.md",
+      "evidence": "第 4 行金额",
+      "reprint": true
+    },
+    {
+      "id": "R1-src2",
+      "reference": "京罚字〔2025〕057号",
+      "subject": "A",
+      "amount": 300000,
+      "decided_on": "2025-02-10",
+      "disclosed_on": "2025-02-16",
+      "reason": "未按规定备案经营场所",
+      "source": "docs/R1-src2.md",
+      "evidence": "第 4 行金额",
+      "reprint": true
+    },
+    {
+      "id": "R1-src3",
+      "reference": "京罚字〔2025〕057号",
+      "subject": "A",
+      "amount": 300000,
+      "decided_on": "2025-02-10",
+      "disclosed_on": "2025-02-17",
+      "reason": "未按规定备案经营场所",
+      "source": "docs/R1-src3.md",
+      "evidence": "第 4 行金额",
+      "reprint": true
+    },
+    {
+      "id": "R1-src4",
+      "reference": "京罚字〔2025〕057号",
+      "subject": "A",
+      "amount": 300000,
+      "decided_on": "2025-02-10",
+      "disclosed_on": "2025-02-18",
+      "reason": "未按规定备案经营场所",
+      "source": "docs/R1-src4.md",
+      "evidence": "第 4 行金额",
+      "reprint": true
+    }
+  ]
+}

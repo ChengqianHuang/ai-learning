@@ -39,7 +39,8 @@ def _date(value):
     return Literal(value, datatype=XSD.date)
 
 
-def build_graph(facts, inputs):
+def build_graph(facts, inputs, case_dir=None):
+    case_dir = Path(case_dir or CASE)
     """按 reference 归一决定节点：转载补证据，更正换值，都不新增决定。"""
     graph = load_tbox()
     subjects = {}
@@ -49,8 +50,13 @@ def build_graph(facts, inputs):
         graph.add((node, RDF.type, RISK["公司"]))
         graph.add((node, RISK["名称"], Literal(info["name"])))
 
-    # 分行隶属总行，按名称前缀即可判定，材料里也是这样写的。
-    graph.add((subjects["H2"], RISK["分支机构"], subjects["H1"]))
+    # 分行隶属总行，按名称前缀推断，和真实映射用同一条规则。
+    for parent_code, parent in facts["companies"].items():
+        for child_code, child in facts["companies"].items():
+            if parent_code == child_code:
+                continue
+            if child["name"].startswith(parent["name"]) and len(child["name"]) > len(parent["name"]):
+                graph.add((subjects[child_code], RISK["分支机构"], subjects[parent_code]))
 
     for fact in facts["facts"]:
         if fact["id"] not in inputs:
@@ -60,11 +66,19 @@ def build_graph(facts, inputs):
         graph.add((record, RDF.type, RISK["行政处罚"]))
         graph.add((record, RISK["记录名称"], Literal(fact["reference"])))
         graph.add((record, RISK["公开文号"], Literal(fact["reference"])))
-        graph.add((record, RISK["涉及主体"], subjects[fact["subject"]]))
+        # 一份决定可以有多个受罚方，各自计数，金额不分摊。
+        codes = fact["subject"] if isinstance(fact["subject"], list) else [fact["subject"]]
+        for code in codes:
+            graph.add((record, RISK["涉及主体"], subjects[code]))
         graph.add((record, RISK["事由"], Literal(fact["reason"])))
         # 更正会覆盖金额：graph.set 语义正是「同一属性只留一个值」。
         if fact["amount"] is not None:
-            graph.set((record, RISK["涉案金额"], _decimal(fact["amount"])))
+            # 更正覆盖旧值；转载与冲突并存——两个来源报不同金额是真实情况，
+            # 不能由生成顺序决定谁赢。
+            if fact.get("corrects"):
+                graph.set((record, RISK["涉案金额"], _decimal(fact["amount"])))
+            else:
+                graph.add((record, RISK["涉案金额"], _decimal(fact["amount"])))
         if fact["decided_on"]:
             graph.set((record, RISK["决定日期"], _date(fact["decided_on"])))
         if fact["disclosed_on"]:
@@ -78,7 +92,7 @@ def build_graph(facts, inputs):
         # 行号从「第 4 行」里取，片段由 locate_line 从文件实际读出。
         line = _line_of(fact["evidence"])
         if line:
-            locate_line(graph, evidence, CASE / fact["source"], line)
+            locate_line(graph, evidence, case_dir / fact["source"], line)
     return graph
 
 

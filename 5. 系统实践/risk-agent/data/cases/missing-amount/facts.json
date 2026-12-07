@@ -1,0 +1,36 @@
+{
+  "case": "missing-amount",
+  "note": "两份决定都有日期，一份金额缺失。份数照算，金额单列。",
+  "companies": {
+    "A": {
+      "name": "泽丰建筑工程有限公司",
+      "role": "本体"
+    }
+  },
+  "facts": [
+    {
+      "id": "X1",
+      "reference": "浙罚字〔2025〕081号",
+      "subject": "A",
+      "amount": 600000,
+      "decided_on": "2025-05-10",
+      "disclosed_on": "2025-05-15",
+      "reason": "施工现场安全措施不到位",
+      "source": "docs/X1.md",
+      "evidence": "第 4 行金额",
+      "reprint": false
+    },
+    {
+      "id": "X2",
+      "reference": "浙罚字〔2025〕083号",
+      "subject": "A",
+      "amount": null,
+      "decided_on": "2025-08-10",
+      "disclosed_on": "2025-08-15",
+      "reason": "扬尘治理不达标",
+      "source": "docs/X2.md",
+      "evidence": "第 4 行未披露",
+      "reprint": false
+    }
+  ]
+}

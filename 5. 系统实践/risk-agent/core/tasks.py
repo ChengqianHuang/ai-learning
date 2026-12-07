@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -41,6 +42,9 @@ class TaskStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        # 工具是并行跑的，多个线程会同时查检查点。SQLite 连接不支持并发访问，
+        # 不加锁会直接 InterfaceError: bad parameter or other API misuse。
+        self.lock = threading.Lock()
         self.conn.execute("PRAGMA journal_mode=WAL")
         self._init()
 
@@ -94,20 +98,23 @@ class TaskStore:
         """
         key = make_key(tool, arguments)
         body = json.dumps(payload, ensure_ascii=False)
-        cursor = self.conn.execute(
-            "INSERT OR IGNORE INTO checkpoints (task_id, step_key, tool, payload, created_at) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (task_id, key, tool, body, _now()),
-        )
-        self.conn.commit()
-        return cursor.rowcount > 0, key
+        with self.lock:
+            cursor = self.conn.execute(
+                "INSERT OR IGNORE INTO checkpoints (task_id, step_key, tool, payload, created_at) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (task_id, key, tool, body, _now()),
+            )
+            self.conn.commit()
+            return cursor.rowcount > 0, key
 
     def committed(self, task_id, tool, arguments):
         """已有检查点就直接取回，不再调用工具。"""
         key = make_key(tool, arguments)
-        row = self.conn.execute(
-            "SELECT payload FROM checkpoints WHERE task_id = ? AND step_key = ?", (task_id, key)
-        ).fetchone()
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT payload FROM checkpoints WHERE task_id = ? AND step_key = ?",
+                (task_id, key),
+            ).fetchone()
         return json.loads(row["payload"]) if row else None
 
     def finish(self, task_id, answer):
