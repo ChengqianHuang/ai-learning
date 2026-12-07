@@ -1,3 +1,14 @@
 {"ts": "2026-12-07T21:46:57", "query": "恒安精密", "candidates": [{"id": "http://example.org/risk#case_A", "name": "恒安精密制造有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
 {"ts": "2026-12-07T21:48:50", "query": "启程汽车", "candidates": [{"id": "http://example.org/risk#case_A", "name": "启程汽车服务有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
 {"ts": "2026-12-07T21:50:04", "query": "华信", "candidates": []}
+{"ts": "2026-12-07T22:50:57", "query": "恒安精密", "candidates": [{"id": "http://example.org/risk#case_A", "name": "恒安精密制造有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
+{"ts": "2026-12-07T22:51:01", "query": "恒安", "candidates": []}
+{"ts": "2026-12-07T22:51:46", "query": "恒安", "candidates": []}
+{"ts": "2026-12-07T22:54:40", "query": "远航供应链", "candidates": [{"id": "http://example.org/risk#case_A", "name": "远航供应链管理有限公司", "code": null, "score": 0.833, "match": "相似度"}, {"id": "http://example.org/risk#case_B", "name": "远航供应链管理（集团）有限公司", "code": null, "score": 0.714, "match": "相似度"}]}
+{"ts": "2026-12-07T22:55:22", "query": "华信保理", "candidates": [{"id": "http://example.org/risk#case_huaxin", "name": "华信商业保理有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
+{"ts": "2026-12-07T22:55:26", "query": "华信", "candidates": []}
+{"ts": "2026-12-07T22:55:29", "query": "http://example.org/risk#case_penalty_orphan", "candidates": []}
+{"ts": "2026-12-07T23:03:51", "query": "恒安精密", "candidates": [{"id": "http://example.org/risk#case_A", "name": "恒安精密制造有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
+{"ts": "2026-12-07T23:08:14", "query": "华信", "candidates": []}
+{"ts": "2026-12-07T23:08:14", "query": "商业保理", "candidates": [{"id": "http://example.org/risk#case_huaxin", "name": "华信商业保理有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
+{"ts": "2026-12-07T23:09:05", "query": "启程汽车", "candidates": [{"id": "http://example.org/risk#case_A", "name": "启程汽车服务有限公司", "code": null, "score": 0.8, "match": "相似度"}]}

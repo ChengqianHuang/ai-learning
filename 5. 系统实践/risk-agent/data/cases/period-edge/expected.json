@@ -8,9 +8,10 @@
   },
   "expect": {
     "A": {
-      "count": 1,
-      "known": 250000
+      "count": 2,
+      "known": 400000
     },
-    "reason": "P2 恰在结束日，归下一期"
+    "reason": "问题未限定期时 2 份；期间口径由 verify_case 场景 6 单独验证",
+    "note": "问题未限定期间时 2 份都算；期间边界由 verify_case 场景 6 单独验证。"
   }
 }

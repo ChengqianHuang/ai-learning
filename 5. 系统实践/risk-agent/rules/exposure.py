@@ -105,6 +105,40 @@ class RepeatOffense:
         return f"{start} 至 {end} 期间{word}，"
 
 
+class PenaltyAmountConflict:
+    """同一份决定被多个来源报到不同金额。
+
+    规则不能挑一个用——挑哪个都是猜。标记成待核，把两个值都摆出来。
+    这类冲突在真实披露里常见：公示页和年报口径不同，或其中一个写错。
+    """
+
+    id = "penalty.amount_conflict"
+
+    def evaluate(self, graph, context=None):
+        signals = []
+        for record in graph.subjects(RDF.type, RISK["行政处罚"]):
+            amounts = sorted({float(value) for value in graph.objects(record, RISK["涉案金额"])})
+            if len(amounts) < 2:
+                continue
+            subjects = [str(node).rsplit("#", 1)[-1] for node in graph.objects(record, RISK["涉及主体"])]
+            reference = str(graph.value(record, RISK["公开文号"]) or "文号未知")
+            signals.append(
+                Signal(
+                    rule=self.id,
+                    entity=subjects[0] if subjects else str(record),
+                    severity="中",
+                    kind="金额冲突",
+                    message=(
+                        f"{reference} 有 {len(amounts)} 个不同金额："
+                        + "、".join(f"{value / 10_000:.0f} 万元" for value in amounts)
+                        + "，需核对原件后确认"
+                    ),
+                    refs=[str(record)],
+                )
+            )
+        return signals
+
+
 class GuaranteeExposure:
     """对外担保敞口：缺反担保、金额大的单笔都值得看一眼。"""
 

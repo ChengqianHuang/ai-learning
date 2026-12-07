@@ -21,7 +21,9 @@ CASES = BASE / "data" / "cases"
 
 INSUFFICIENT = ("不足以", "无法确认", "待核", "证据不足", "材料不足", "无法判断")
 REPEAT = ("重复受罚", "多次受罚", "反复受罚")
-CLEAN = ("未发现", "无记录", "仅有 1", "仅一次", "只有一条", "均未")
+# 「不存在重复受罚风险」里也含「重复受罚」，必须先判否定再判肯定。
+NEGATED = ("不存在", "未发现", "没有", "未构成", "不构成", "无重复", "不足以认定")
+CLEAR = ("未发现", "无记录", "仅有 1", "仅一次", "只有一条", "均未")
 
 CASE_QUESTION = "{name}是否存在重复受罚风险？现有材料是否足以支撑结论？"
 
@@ -67,18 +69,33 @@ def run_case(folder):
     )
     elapsed = int((time.perf_counter() - started) * 1000)
     text = proc.stdout + proc.stderr
-    # 结论段：从「## 结论」到下一个二级标题
-    found = re.search(r"##\s*结论\s*\n(.*?)(?:\n##|\Z)", text, re.S)
-    verdict_text = found.group(1).strip() if found else text[-1200:]
-
-    says_insufficient = any(word in verdict_text for word in INSUFFICIENT)
-    says_repeat = any(word in verdict_text for word in REPEAT)
-    if says_insufficient:
-        verdict = "待核"
-    elif says_repeat:
-        verdict = "有风险"
+    # 不依赖段落标题：模型有时给四段，有时只给一行标签。
+    # 标签在全文里找，结论正文取标签之后的内容。
+    label_pos = re.search(r"风险判断\s*[：:]", text)
+    if label_pos:
+        verdict_text = text[label_pos.start() : label_pos.start() + 900]
     else:
-        verdict = "无风险"
+        found = re.search(r"#+\s*结论\s*\n(.*?)(?:\n#+|\Z)", text, re.S)
+        verdict_text = found.group(1).strip() if found else text[-900:]
+
+    # 优先读模型自己给出的标签。猜中文语义猜不准，也不该猜。
+    label = re.search(r"风险判断\s*[：:]\s*(有风险|无风险|材料不足)", verdict_text)
+    if label:
+        verdict = {"有风险": "有风险", "无风险": "无风险", "材料不足": "待核"}[label.group(1)]
+        judged_by = "模型自报标签"
+    else:
+        # 没按格式输出时退回关键词，并记下来——格式遵循率本身是个指标。
+        first = re.split(r"[。；\n]", verdict_text.strip(), maxsplit=1)[0]
+        if any(word in first for word in INSUFFICIENT):
+            verdict = "待核"
+        elif any(word in first for word in NEGATED):
+            verdict = "无风险"
+        elif any(word in first for word in REPEAT):
+            verdict = "有风险"
+        else:
+            verdict = "无风险"
+        judged_by = "格式缺失，退回关键词"
+    first = re.split(r"[。；\n]", verdict_text.strip(), maxsplit=1)[0]
 
     calls = len(re.findall(r"命中检查点|成功|失败", text))
     tokens = re.findall(r"tokens=(\d+)/", text)
@@ -86,12 +103,12 @@ def run_case(folder):
         "case": folder.name,
         "question": question,
         "verdict": verdict,
-        "says_insufficient": says_insufficient,
-        "says_repeat": says_repeat,
         "exit_code": proc.returncode,
         "ms": elapsed,
         "tool_events": calls,
         "tokens": int(tokens[-1]) if tokens else 0,
+        "judged_by": judged_by,
+        "first_sentence": first[:120],
         "excerpt": verdict_text[:200],
     }
 

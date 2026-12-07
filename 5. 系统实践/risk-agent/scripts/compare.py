@@ -35,14 +35,15 @@ def expected_of(case):
     if not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
+    if "verdict" in data:
+        # huaxin 是多场景综合案例，口径写在顶层：按关联范围判有风险。
+        return _normalize(data["verdict"])
     if "expect" not in data:
-        # huaxin 是多场景综合案例，没有一个总分。按更正后的自身口径判定：
-        # H1 只有 1 份，正确结论是「仅一次」而不是「重复受罚」。
-        return "无风险"
+        return None
     expect = data["expect"]
     if "verdict" in expect:
         return _normalize(expect["verdict"])
-    first = next(iter(expect.values()))
+    first = next((value for value in expect.values() if isinstance(value, dict)), {})
     if isinstance(first, dict) and first.get("conflict"):
         return "待核"
     count = first.get("count", 0) if isinstance(first, dict) else 0
@@ -131,18 +132,17 @@ def main():
         total_ms = sum(row.get("ms", 0) for row in baseline.values())
         print(f"基线合计：{total_ms / 1000:.1f} 秒（不调模型）")
 
-    # 敏感性对照：同一批结论文本，换一版判定重算
-    agent_raw = json.loads((EXP / "agent.json").read_text(encoding="utf-8"))["cases"]
-    strict = 0
-    print("\n精确判定的敏感性对照（同一批结论，换判定规则）")
-    for row in agent_raw:
-        want = expected_of(row["case"])
-        second = _judge(precise_verdict(row["excerpt"]), want)
-        strict += second == "正确"
-        print(f"  {row['case']:16} {want or '—':6} 宽口径 {row['verdict']:6} → 精确 {precise_verdict(row['excerpt']):6} {second}")
-    print(f"  精确判定正确数：{strict} / {len(agent_raw)}")
+    # 判定方式本身是个指标：模型有多少份按格式给了标签。
+    from collections import Counter
 
-    print("\n判定依据：结论段关键词匹配，非独立盲评。")
+    agent_raw = json.loads((EXP / "agent.json").read_text(encoding="utf-8"))["cases"]
+
+    ways = Counter(row.get("judged_by", "未知") for row in agent_raw)
+    print("\n判定方式分布")
+    for way, count in ways.items():
+        print(f"  {way}: {count} 份")
+
+    print("\n这是自评：出题、判定、规则都是同一人所为，不是独立盲评。")
     return 0
 
 

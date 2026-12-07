@@ -1,21 +1,20 @@
 {
   "question": "启程汽车服务有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
-  "started": "2026-12-07T21:57:51",
-  "turns": 7,
-  "tokens": 6570,
+  "started": "2026-12-07T23:13:31",
+  "turns": 9,
+  "tokens": 15036,
   "tools": [
     "resolve_entity",
     "entity_profile",
+    "investigation_gaps",
     "list_risk_signals",
     "related_events",
-    "investigation_gaps",
     "find_by_reference",
-    "ownership_chain",
+    "read_excerpt",
     "search_disclosure",
-    "list_actions",
-    "execute_action"
+    "ownership_chain"
   ],
-  "failed": 0,
+  "failed": 4,
   "steps": [
     {
       "turn": 1,
@@ -36,46 +35,48 @@
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 28,
+      "ms": 35,
       "refs": [],
       "summary": "entity_profile 返回 9 个字段",
       "error": ""
     },
     {
       "turn": 2,
+      "tool": "investigation_gaps",
+      "arguments": {
+        "end": "2026-12-31",
+        "entity_id": "http://example.org/risk#case_A",
+        "start": "2020-01-01"
+      },
+      "ok": true,
+      "ms": 21,
+      "refs": [],
+      "summary": "investigation_gaps 返回 5 个字段",
+      "error": ""
+    },
+    {
+      "turn": 3,
       "tool": "list_risk_signals",
       "arguments": {
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 14,
+      "ms": 5,
       "refs": [],
       "summary": "list_risk_signals 返回 0 条",
       "error": ""
     },
     {
-      "turn": 2,
+      "turn": 3,
       "tool": "related_events",
       "arguments": {
         "depth": 2,
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 14,
-      "refs": [],
-      "summary": "related_events 返回 1 条",
-      "error": ""
-    },
-    {
-      "turn": 3,
-      "tool": "investigation_gaps",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
       "ms": 0,
       "refs": [],
-      "summary": "investigation_gaps 返回 5 个字段",
+      "summary": "related_events 返回 1 条",
       "error": ""
     },
     {
@@ -85,61 +86,143 @@
         "reference": "京罚字〔2025〕057号"
       },
       "ok": true,
-      "ms": 4081,
+      "ms": 3761,
       "refs": [],
       "summary": "find_by_reference 返回 4 个字段",
       "error": ""
     },
     {
       "turn": 4,
-      "tool": "ownership_chain",
+      "tool": "read_excerpt",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
+        "doc": "1222870380",
+        "line": 98,
+        "span": 4
       },
-      "ok": true,
-      "ms": 16,
+      "ok": false,
+      "ms": 0,
       "refs": [],
-      "summary": "ownership_chain 返回 0 条",
-      "error": ""
+      "summary": "找不到原文：1222870380",
+      "error": "找不到原文：1222870380"
     },
     {
       "turn": 4,
       "tool": "search_disclosure",
       "arguments": {
-        "query": "启程汽车服务 行政处罚 经营场所备案",
+        "query": "启程汽车服务有限公司 未按规定备案经营场所 处罚",
         "top_k": 5
       },
       "ok": true,
-      "ms": 79,
+      "ms": 57,
       "refs": [],
       "summary": "search_disclosure 返回 5 条",
       "error": ""
     },
     {
       "turn": 5,
-      "tool": "list_actions",
+      "tool": "read_excerpt",
       "arguments": {
-        "role": "analyst"
+        "doc": "1225123321",
+        "line": 99,
+        "span": 3
       },
-      "ok": true,
+      "ok": false,
       "ms": 0,
       "refs": [],
-      "summary": "list_actions 返回 2 条",
+      "summary": "找不到原文：1225123321",
+      "error": "找不到原文：1225123321"
+    },
+    {
+      "turn": 5,
+      "tool": "find_by_reference",
+      "arguments": {
+        "limit": 20,
+        "reference": "启程汽车"
+      },
+      "ok": true,
+      "ms": 62,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
       "error": ""
     },
     {
       "turn": 6,
-      "tool": "execute_action",
+      "tool": "read_excerpt",
       "arguments": {
-        "action": "请求复核",
-        "reason": "仅有1条处罚记录且无股东/股权/关联主体信息，重复受罚风险无法定论，请求人工复核",
-        "role": "analyst",
-        "target": "http://example.org/risk#case_A"
+        "doc": "601668_2025",
+        "line": 99,
+        "span": 5
+      },
+      "ok": false,
+      "ms": 0,
+      "refs": [],
+      "summary": "找不到原文：601668_2025",
+      "error": "找不到原文：601668_2025"
+    },
+    {
+      "turn": 6,
+      "tool": "search_disclosure",
+      "arguments": {
+        "query": "京罚字〔2025〕057号 未按规定备案经营场所 罚款30万元",
+        "top_k": 5
       },
       "ok": true,
-      "ms": 3,
+      "ms": 54,
       "refs": [],
-      "summary": "execute_action 返回 3 个字段",
+      "summary": "search_disclosure 返回 5 条",
+      "error": ""
+    },
+    {
+      "turn": 7,
+      "tool": "ownership_chain",
+      "arguments": {
+        "entity_id": "http://example.org/risk#case_A",
+        "max_depth": 3
+      },
+      "ok": true,
+      "ms": 14,
+      "refs": [],
+      "summary": "ownership_chain 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 7,
+      "tool": "read_excerpt",
+      "arguments": {
+        "doc": "002594_2025",
+        "line": 24,
+        "span": 3
+      },
+      "ok": false,
+      "ms": 15,
+      "refs": [],
+      "summary": "找不到原文：002594_2025",
+      "error": "找不到原文：002594_2025"
+    },
+    {
+      "turn": 8,
+      "tool": "related_events",
+      "arguments": {
+        "depth": 3,
+        "entity_id": "http://example.org/risk#case_A"
+      },
+      "ok": true,
+      "ms": 0,
+      "refs": [],
+      "summary": "related_events 返回 1 条",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "find_by_reference",
+      "arguments": {
+        "limit": 20,
+        "reference": "京罚字"
+      },
+      "ok": true,
+      "ms": 54,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
       "error": ""
     }
   ]

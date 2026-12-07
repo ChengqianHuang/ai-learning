@@ -7,6 +7,7 @@ from rules.consistency import (
 )
 from rules.exposure import (
     GuaranteeExposure,
+    PenaltyAmountConflict,
     NegativeOperatingCashflow,
     OrphanVoucher,
     RepeatOffense,
@@ -20,6 +21,7 @@ RULES = [
     UnpaidRatio(),
     RelatedPartyTransaction(),
     RepeatOffense(),
+    PenaltyAmountConflict(),
     GuaranteeExposure(),
     OrphanVoucher(),
     NegativeOperatingCashflow(),

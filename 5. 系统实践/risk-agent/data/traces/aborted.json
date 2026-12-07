@@ -1,28 +1,27 @@
 {
-  "question": "远航供应链管理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
-  "started": "2026-12-07T21:55:39",
+  "question": "泽丰建筑工程有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+  "started": "2026-12-07T22:59:49",
   "turns": 10,
-  "tokens": 5660,
+  "tokens": 15350,
   "tools": [
     "resolve_entity",
     "entity_profile",
     "list_risk_signals",
-    "investigation_gaps",
     "related_events",
-    "ownership_chain",
-    "read_excerpt",
+    "investigation_gaps",
     "find_by_reference",
-    "list_actions",
-    "execute_action",
-    "submit_fact"
+    "ownership_chain",
+    "search_disclosure",
+    "read_excerpt",
+    "fetch_annual_report"
   ],
-  "failed": 4,
+  "failed": 5,
   "steps": [
     {
       "turn": 1,
       "tool": "resolve_entity",
       "arguments": {
-        "keyword": "远航供应链管理有限公司"
+        "keyword": "泽丰建筑工程有限公司"
       },
       "ok": true,
       "ms": 0,
@@ -37,7 +36,7 @@
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 39,
+      "ms": 28,
       "refs": [],
       "summary": "entity_profile 返回 9 个字段",
       "error": ""
@@ -49,146 +48,118 @@
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 33,
+      "ms": 18,
       "refs": [],
-      "summary": "list_risk_signals 返回 0 条",
+      "summary": "list_risk_signals 返回 1 条",
       "error": ""
     },
     {
       "turn": 2,
-      "tool": "investigation_gaps",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 25,
-      "refs": [],
-      "summary": "investigation_gaps 返回 5 个字段",
-      "error": ""
-    },
-    {
-      "turn": 3,
       "tool": "related_events",
       "arguments": {
         "depth": 2,
         "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
-      "ms": 0,
+      "ms": 11,
       "refs": [],
-      "summary": "related_events 返回 0 条",
+      "summary": "related_events 返回 2 条",
       "error": ""
     },
     {
       "turn": 3,
-      "tool": "entity_profile",
+      "tool": "investigation_gaps",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_B"
-      },
-      "ok": true,
-      "ms": 35,
-      "refs": [],
-      "summary": "entity_profile 返回 9 个字段",
-      "error": ""
-    },
-    {
-      "turn": 4,
-      "tool": "related_events",
-      "arguments": {
-        "depth": 3,
-        "entity_id": "http://example.org/risk#case_B"
+        "entity_id": "http://example.org/risk#case_A"
       },
       "ok": true,
       "ms": 0,
       "refs": [],
-      "summary": "related_events 返回 1 条",
+      "summary": "investigation_gaps 返回 5 个字段",
       "error": ""
     },
     {
-      "turn": 4,
-      "tool": "list_risk_signals",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_B"
-      },
-      "ok": true,
-      "ms": 6,
-      "refs": [],
-      "summary": "list_risk_signals 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 5,
-      "tool": "ownership_chain",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_B",
-        "max_depth": 3
-      },
-      "ok": true,
-      "ms": 14,
-      "refs": [],
-      "summary": "ownership_chain 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 5,
-      "tool": "ownership_chain",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_A",
-        "max_depth": 3
-      },
-      "ok": true,
-      "ms": 20,
-      "refs": [],
-      "summary": "ownership_chain 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 6,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "沪罚字〔2025〕021号",
-        "line": 1,
-        "span": 10
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：沪罚字〔2025〕021号",
-      "error": "找不到原文：沪罚字〔2025〕021号"
-    },
-    {
-      "turn": 6,
+      "turn": 3,
       "tool": "find_by_reference",
       "arguments": {
-        "reference": "沪罚字〔2025〕021号"
+        "reference": "浙罚字〔2025〕083号"
       },
       "ok": true,
-      "ms": 4396,
+      "ms": 5638,
       "refs": [],
       "summary": "find_by_reference 返回 4 个字段",
       "error": ""
     },
     {
-      "turn": 7,
-      "tool": "read_excerpt",
+      "turn": 3,
+      "tool": "find_by_reference",
       "arguments": {
-        "doc": "1225064293",
-        "line": 87,
-        "span": 6
+        "reference": "浙罚字〔2025〕081号"
       },
-      "ok": false,
-      "ms": 0,
+      "ok": true,
+      "ms": 5639,
       "refs": [],
-      "summary": "找不到原文：1225064293",
-      "error": "找不到原文：1225064293"
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
     },
     {
-      "turn": 7,
+      "turn": 4,
+      "tool": "ownership_chain",
+      "arguments": {
+        "entity_id": "http://example.org/risk#case_A"
+      },
+      "ok": true,
+      "ms": 5,
+      "refs": [],
+      "summary": "ownership_chain 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 4,
+      "tool": "search_disclosure",
+      "arguments": {
+        "query": "行政处罚 扬尘治理 罚款",
+        "top_k": 5
+      },
+      "ok": true,
+      "ms": 36,
+      "refs": [],
+      "summary": "search_disclosure 返回 5 条",
+      "error": ""
+    },
+    {
+      "turn": 5,
+      "tool": "read_excerpt",
+      "arguments": {
+        "doc": "http://example.org/risk#case_decision_浙罚字〔2025〕083号",
+        "line": 1
+      },
+      "ok": false,
+      "ms": 5,
+      "refs": [],
+      "summary": "找不到原文：http://example.org/risk#case_decision_浙罚字〔2025〕083号",
+      "error": "找不到原文：http://example.org/risk#case_decision_浙罚字〔2025〕083号"
+    },
+    {
+      "turn": 5,
+      "tool": "search_disclosure",
+      "arguments": {
+        "query": "泽丰建筑工程",
+        "top_k": 5
+      },
+      "ok": true,
+      "ms": 52,
+      "refs": [],
+      "summary": "search_disclosure 返回 5 条",
+      "error": ""
+    },
+    {
+      "turn": 6,
       "tool": "read_excerpt",
       "arguments": {
         "doc": "601668_2025",
-        "line": 71,
-        "span": 6
+        "line": 91,
+        "span": 3
       },
       "ok": false,
       "ms": 0,
@@ -197,76 +168,85 @@
       "error": "找不到原文：601668_2025"
     },
     {
-      "turn": 8,
-      "tool": "related_events",
+      "turn": 7,
+      "tool": "read_excerpt",
       "arguments": {
-        "depth": 3,
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 0,
-      "refs": [],
-      "summary": "related_events 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 8,
-      "tool": "list_actions",
-      "arguments": {
-        "role": "analyst"
-      },
-      "ok": true,
-      "ms": 0,
-      "refs": [],
-      "summary": "list_actions 返回 2 条",
-      "error": ""
-    },
-    {
-      "turn": 9,
-      "tool": "execute_action",
-      "arguments": {
-        "action": "请求复核",
-        "reason": "仅有名称近似的「远航供应链管理（集团）有限公司」存在行政处罚记录，但两者股权/关联关系无证据，无法判定case_A是否存在重复受罚。",
-        "role": "analyst",
-        "target": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 6,
-      "refs": [],
-      "summary": "execute_action 返回 3 个字段",
-      "error": ""
-    },
-    {
-      "turn": 9,
-      "tool": "submit_fact",
-      "arguments": {
-        "amount": 400000,
-        "decided_on": "2025-04-10",
-        "evidence_doc": "http://example.org/risk#case_decision_沪罚字〔2025〕021号",
-        "evidence_line": 1,
-        "reason": "图谱中该行政处罚记录已含文号、金额、决定日与理由，但无公开原文可核（read_excerpt 与 find_by_reference 均未命中原文），登记待核。",
-        "reference": "沪罚字〔2025〕021号",
-        "subject": "http://example.org/risk#case_B"
+        "doc": "1225123321",
+        "line": 91,
+        "span": 2
       },
       "ok": false,
-      "ms": 1514,
+      "ms": 0,
       "refs": [],
-      "summary": "submit_fact 瞬时失败：[Errno 2] No such file or directory: '/Users/hcq/AI应用开发/5. 系统实践/risk-agen",
-      "error": "submit_fact 瞬时失败：[Errno 2] No such file or directory: '/Users/hcq/AI应用开发/5. 系统实践/risk-agent/http:/example.org/risk#case_decision_沪罚字〔2025〕021号'"
+      "summary": "找不到原文：1225123321",
+      "error": "找不到原文：1225123321"
+    },
+    {
+      "turn": 7,
+      "tool": "read_excerpt",
+      "arguments": {
+        "doc": "http://example.org/risk#case_A",
+        "line": 1,
+        "span": 2
+      },
+      "ok": false,
+      "ms": 0,
+      "refs": [],
+      "summary": "找不到原文：http://example.org/risk#case_A",
+      "error": "找不到原文：http://example.org/risk#case_A"
+    },
+    {
+      "turn": 8,
+      "tool": "fetch_annual_report",
+      "arguments": {
+        "code": "601668",
+        "year": "2025"
+      },
+      "ok": true,
+      "ms": 34567,
+      "refs": [],
+      "summary": "fetch_annual_report 返回 7 个字段",
+      "error": ""
+    },
+    {
+      "turn": 9,
+      "tool": "read_excerpt",
+      "arguments": {
+        "doc": "1225123321",
+        "line": 91,
+        "span": 3
+      },
+      "ok": false,
+      "ms": 0,
+      "refs": [],
+      "summary": "找不到原文：1225123321",
+      "error": "找不到原文：1225123321"
+    },
+    {
+      "turn": 9,
+      "tool": "search_disclosure",
+      "arguments": {
+        "doc_id": "1225123321",
+        "query": "泽丰",
+        "top_k": 5
+      },
+      "ok": true,
+      "ms": 67,
+      "refs": [],
+      "summary": "search_disclosure 返回 5 条",
+      "error": ""
     },
     {
       "turn": 10,
-      "tool": "execute_action",
+      "tool": "search_disclosure",
       "arguments": {
-        "action": "标记风险",
-        "reason": "名称近似主体「远航供应链管理（集团）有限公司」因未按规定披露关联交易被处罚40万元（沪罚字〔2025〕021号，2025-04-10），提示需核查与远航供应链管理有限公司是否属同一控制下主体及是否重复受罚。",
-        "role": "analyst",
-        "target": "http://example.org/risk#case_B"
+        "query": "浙罚字 2025 081 处罚决定书 施工现场安全措施",
+        "top_k": 5
       },
       "ok": true,
-      "ms": 2,
+      "ms": 59,
       "refs": [],
-      "summary": "execute_action 返回 3 个字段",
+      "summary": "search_disclosure 返回 5 条",
       "error": ""
     }
   ]
