@@ -89,7 +89,7 @@ def replay_reply(messages, evidence):
                 "action": "发起核查",
                 "target": entity,
                 "reason": "核实被执行案件对目标公司的影响",
-                "role": "analyst",
+                "role": "reviewer",
             },
         )
     return _end_turn(_compose_report(results, evidence))
@@ -144,6 +144,11 @@ def _refs(value, collected):
     return collected
 
 
+def _is_related(event):
+    scopes = event.get("scopes") or []
+    return bool(scopes) and scopes[0].get("relation") not in (None, "自身")
+
+
 def _compose_report(results, evidence):
     profile = json.loads(results[1]["content"])["data"]
     chains = json.loads(results[2]["content"])["data"]
@@ -151,12 +156,17 @@ def _compose_report(results, evidence):
 
     refs = _refs(events, [])
     facts = []
-    for event in sorted(events, key=lambda item: -item["distance"]):
-        ref = event["evidence_refs"][0] if event["evidence_refs"] else None
+    for event in events:
+        ref = event["evidence_refs"][0] if event.get("evidence_refs") else None
         amount = f"{event['amount'] / 10000:.0f} 万" if event["amount"] else "金额未披露"
-        place = f"距目标 {event['distance']} 跳"
+        # events_of 返回的是 kind / reasons / event_date / scopes，不是旧的 type / reason / date / distance
+        reasons = event.get("reasons") or ["事由未载"]
+        scopes = event.get("scopes") or [{"relation": "自身"}]
+        place = f"经{scopes[0]['relation']}" if scopes[0].get("relation") != "自身" else "本体"
+        moment = event.get("event_date") or "日期未确证"
+        state = event.get("state") or "状态未知"
         facts.append(
-            f"- {event['type']}：{event['reason']}，{amount}，{event['date']}，{event['state'] or '状态未知'}（{place}）[{ref}]"
+            f"- {event['kind']}：{reasons[0]}，{amount}，{moment}，{state}（{place}）[{ref}]"
         )
 
     holder_lines = []
@@ -178,7 +188,7 @@ def _compose_report(results, evidence):
         mark = json.loads(results[5]["content"])
         escalate = json.loads(results[6]["content"])
         if mark.get("ok"):
-            action_lines.append(f"- 标记风险：已执行，动作 id {mark['data']['action_id'].rsplit('#', 1)[-1]}")
+            action_lines.append(f"- 标记风险：已批准，凭据 {mark['data']['ticket'].rsplit('#', 1)[-1]}")
         if not escalate.get("ok"):
             action_lines.append(
                 f"- 发起核查：被拒（{escalate.get('error', '原因未知')}），需 reviewer 角色确认后重试"
@@ -187,8 +197,8 @@ def _compose_report(results, evidence):
 
     return (
         f"结论\n{profile['name']}（{profile['code']}）共有 {len(events)} 项风险信号，"
-        f"其中 {sum(1 for e in events if e['distance'] > 0)} 项来自关联方，"
-        f"{sum(1 for e in events if e['distance'] == 0)} 项来自公司自身。\n\n"
+        f"其中 {sum(1 for e in events if _is_related(e))} 项来自关联方，"
+        f"{sum(1 for e in events if not _is_related(e))} 项来自公司自身。\n\n"
         f"风险信号\n{passed}\n\n"
         f"证据\n共引用 {len(set(refs))} 条证据，逐条对应到文档与位置，编号见行尾。\n\n"
         f"股权结构\n{structure}\n\n"

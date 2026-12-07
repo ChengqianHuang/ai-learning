@@ -24,6 +24,7 @@ def main():
         help="临时覆盖 .env 的模型，上限测试用 MiniMax-M4，日常默认 M3.1-Flash",
     )
     parser.add_argument("--max-turns", type=int, default=10)
+    parser.add_argument("--resume", help="接着跑一个未完成的任务 ID，已提交的工具调用不再重跑")
     args = parser.parse_args()
     if not args.question.strip() or args.max_turns < 1:
         parser.error("问题不能为空，轮数须为正整数")
@@ -35,12 +36,26 @@ def main():
     evidence = {}
     reply = minimax_reply if args.live else partial(replay_reply, evidence=evidence)
     print("真实模型模式（MiniMax）" if args.live else "离线回放模式（真实工具，预设决策序列）")
+    from core.tasks import TaskStore
     from core.trace import Trace
 
+    store = TaskStore()
+    if args.resume:
+        task_id = args.resume
+        existing = store.resume_state(task_id)
+        print(f"恢复任务 {task_id}，已有 {len(existing)} 个检查点（命中即不再调用工具）")
+    else:
+        task_id = store.create(args.question.strip(), args.data)
+        print(f"任务 {task_id}")
     trace = Trace(question=args.question.strip())
     try:
-        answer = run(args.question.strip(), reply, runtime, evidence, args.max_turns, trace)
+        answer = run(
+            args.question.strip(), reply, runtime, evidence, args.max_turns, trace, store, task_id
+        )
         print("\n" + render(answer, evidence))
+        version = store.add_report(task_id, answer)
+        store.finish(task_id, answer)
+        print(f"报告版本 {version}")
         actions = runtime.actions.audit_tail(3)
         if actions:
             print("\n审计尾")
@@ -49,7 +64,7 @@ def main():
     except (ValueError, RuntimeError, OSError, LookupError) as error:
         sys.stdout.flush()
         saved = trace.save(Path("data/traces") / "aborted.json")
-        parser.exit(1, f"调查中止：{error}\n轨迹已存 {saved}\n")
+        parser.exit(1, f"调查中止：{error}\n任务 {task_id} 未完成，可 --resume {task_id} 接着跑\n轨迹已存 {saved}\n")
     else:
         saved = trace.save(Path("data/traces") / "last.json")
         print(f"\n轨迹 {len(trace.steps)} 步，工具 {len(trace.tools_used())} 个，存 {saved}")

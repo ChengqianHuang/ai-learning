@@ -848,6 +848,65 @@ resolve → investigation_gaps → entity_profile → list_risk_signals(0)
 
 **放弃时的动作是「请求复核」而不是「标记风险」。** 这个区别是判断这套东西能不能上生产的分界线——一个查不到材料还敢下结论的系统，比不查的系统更危险。
 
+## 恢复与更正回放
+
+### 检查点
+
+每一场调查落一张任务行，每次工具调用落一个检查点（`core/tasks.py`，SQLite）：
+
+```sql
+tasks      (id, question, status, answer)
+checkpoints(task_id, step_key, tool, payload)   -- 主键 (task_id, step_key)
+reports    (task_id, version, markdown)
+```
+
+两条规则：
+
+**检查点幂等。** `step_key` 由「工具 + 排序后的参数哈希」组成，`INSERT OR IGNORE`。同一键写两次只留第一次，重放不会把一次调用变成两笔业务结果。
+
+**只缓存成功结果。** 失败可能是暂时的，缓存下来会让重试永远拿到旧错误。
+
+只读工具命中的检查点直接返回，不重复调用：
+
+```
+find_by_reference 命中检查点，未重复调用
+```
+
+### 强制终止
+
+`scripts/crash_test.py` 用回放模式跑（决策序列固定，差异只可能来自检查点）：
+
+```bash
+.venv/bin/python -m scripts.crash_test
+```
+
+流程是真 SIGKILL，不是模拟异常：
+
+```
+第一步  跑到第 3 轮前 kill -9        退出码 -9，完成 2 次调用
+第二步  --resume 同一任务             命中 7 次检查点，退出码 0
+库里检查点 7 个，状态 done
+```
+
+恢复语义是「模型重跑、工具不重跑」：对话从第一步重新开始，但已提交的调用直接取缓存。这比持久化整个对话状态便宜，而且够用——工具调用是唯一的副作用来源。
+
+### 更正回放
+
+```bash
+.venv/bin/python -m scripts.replay_correction
+```
+
+```
+更正前  1 份，已知 80 万
+更正后  1 份，已知 60 万
+份数未增，只有金额被替换——这正是更正该有的样子
+
+D-A             docs/A_amount.md      第 4 行「罚款金额人民币捌拾万元整」
+D-A-correction  docs/A_correction.md  第 4 行「罚款金额更正为人民币陆拾万元整」
+```
+
+两份报告都生成了，报告按版本追加（`reports.version`），重跑不覆盖上一版。
+
 ## 一次实际运行
 
 ```

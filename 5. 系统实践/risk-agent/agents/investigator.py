@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from core.tools import TransientError, call_tool
+from core.trace import Step
 
 RETRY_LIMIT = 2
 BACKOFF = 0.5
@@ -71,18 +72,33 @@ def _summary(outcome, name):
     return str(data)[:90]
 
 
-def _run_one(runtime, call, trace=None, turn=0):
+def _run_one(runtime, call, trace=None, turn=0, store=None, task_id=None):
     name = call.get("name")
     arguments = call.get("input") or {}
+    # 已提交过的只读调用直接用缓存，重放不会跑第二遍，也不会产生第二个业务结果。
+    if store is not None and task_id:
+        cached = store.committed(task_id, name, arguments)
+        if cached is not None:
+            print(f"  {name} 命中检查点，未重复调用")
+            if trace is not None:
+                trace.record(
+                    Step(turn=turn, tool=name, arguments=arguments, ok=bool(cached.get("ok")),
+                         ms=0, summary=f"{name} 命中检查点，未重复调用")
+                )
+            return cached
     if trace is None:
-        return _call_with_retry(runtime, name, arguments)
-    with trace.timed(turn, name, arguments) as step:
         outcome = _call_with_retry(runtime, name, arguments)
-        step.ok = bool(outcome.get("ok"))
-        step.summary = _summary(outcome, name)
-        if not step.ok:
-            step.error = str(outcome.get("error") or "")[:200]
-        return outcome
+    else:
+        with trace.timed(turn, name, arguments) as step:
+            outcome = _call_with_retry(runtime, name, arguments)
+            step.ok = bool(outcome.get("ok"))
+            step.summary = _summary(outcome, name)
+            if not step.ok:
+                step.error = str(outcome.get("error") or "")[:200]
+    # 只缓存成功结果。失败可能是暂时的，缓存下来会让重试永远拿到旧错误。
+    if store is not None and task_id and outcome.get("ok"):
+        store.checkpoint(task_id, name, arguments, outcome)
+    return outcome
 
 
 def _format(call, outcome, evidence):
@@ -105,7 +121,7 @@ def _format(call, outcome, evidence):
     }
 
 
-def execute_many(calls, runtime, evidence, trace=None, turn=0):
+def execute_many(calls, runtime, evidence, trace=None, turn=0, store=None, task_id=None):
     """工具并行跑，编号串行做。
 
     工具只读图谱，并发安全；evidence store 是普通 dict，并行写会互相覆盖，
@@ -113,7 +129,9 @@ def execute_many(calls, runtime, evidence, trace=None, turn=0):
     """
     workers = min(4, len(calls)) or 1
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        outcomes = list(pool.map(lambda call: _run_one(runtime, call, trace, turn), calls))
+        outcomes = list(
+            pool.map(lambda call: _run_one(runtime, call, trace, turn, store, task_id), calls)
+        )
     return [_format(call, outcome, evidence) for call, outcome in zip(calls, outcomes)]
 
 
@@ -122,7 +140,7 @@ def _missing_refs(answer, evidence):
     return [ref for ref in refs if ref not in evidence]
 
 
-def run(question, reply, runtime, evidence, max_turns, trace=None):
+def run(question, reply, runtime, evidence, max_turns, trace=None, store=None, task_id=None):
     if trace is None:
         from core.trace import Trace
 
@@ -179,7 +197,7 @@ def run(question, reply, runtime, evidence, max_turns, trace=None):
             if not isinstance(call_id, str) or not call_id or call_id in call_ids:
                 raise RuntimeError("工具调用 ID 为空或重复")
             call_ids.add(call_id)
-        results = execute_many(calls, runtime, evidence, trace, turn)
+        results = execute_many(calls, runtime, evidence, trace, turn, store, task_id)
         failed = [call.get("name") for call, result in zip(calls, results) if result["is_error"]]
         content = results
         if failed and not tool_healed:
