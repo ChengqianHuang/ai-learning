@@ -49,34 +49,23 @@ def _money(value):
 
 
 def _events(graph, entity):
-    rows = graph.query(
-        """
-        SELECT ?record ?kind ?reason WHERE {
-            ?record a ?kind ;
-                :涉及主体 ?entity ;
-                :事由 ?reason .
-            FILTER(?kind IN (:诉讼, :行政处罚, :执行案件, :经营异常, :舆情事件))
-        }
-        """,
-        initBindings={"entity": URIRef(entity)},
-    )
+    """与 Agent 共用 core.events.events_of，保证两个入口给出同一份事件 IRI。"""
+    from core.events import events_of
+
     found = []
-    for record, kind, reason in rows:
-        amount = graph.value(record, RISK["涉案金额"])
-        moment = graph.value(record, RISK["事件日期"])
-        state = graph.value(record, RISK["事件状态"])
-        reference = graph.value(record, RISK["公开文号"])
-        name = graph.value(record, RISK["记录名称"])
+    for item in events_of(graph, str(entity), include_related=False):
+        reasons = item.get("reasons") or []
         found.append(
             {
-                "id": str(record),
-                "kind": str(kind).rsplit("#", 1)[-1],
-                "name": str(name) if name is not None else str(reason)[:40],
-                "amount": float(amount) if amount is not None else None,
-                "date": str(moment) if moment is not None else None,
-                "state": str(state) if state is not None else None,
-                "reference": str(reference) if reference is not None else None,
-                "evidence": _evidence_of(graph, record),
+                "id": item["id"],
+                "kind": item["kind"],
+                "name": item["name"] or (reasons[0][:40] if reasons else "（无事由）"),
+                "amount": item["amount"],
+                "date": item["event_date"],
+                "date_note": item.get("date_note"),
+                "state": item["state"],
+                "reference": item["reference"],
+                "evidence": item["evidence"],
             }
         )
     found.sort(key=lambda item: item["date"] or "0000")

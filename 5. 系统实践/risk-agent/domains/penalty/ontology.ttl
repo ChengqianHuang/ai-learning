@@ -32,7 +32,28 @@
 
 :事件日期 a owl:DatatypeProperty ;
     rdfs:domain :事件 ;
-    rdfs:range xsd:date .
+    rdfs:range xsd:date ;
+    rdfs:comment "事件发生的日期。语义不明时保留原值，具体含义看 :日期语义。" .
+
+:决定日期 a owl:DatatypeProperty ;
+    rdfs:domain :行政处罚 ;
+    rdfs:range xsd:date ;
+    rdfs:comment "决定书作出日。按「期间内作出的决定」统计时用它，不得由披露日推定。" .
+
+:披露日期 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:date ;
+    rdfs:comment "公司对外披露日。按「期间内披露」统计时用它。与决定日、生效日三者互不替代。" .
+
+:归属待核 a owl:DatatypeProperty ;
+    rdfs:domain :事件 ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "缺受罚方角色时为 true，说明事件挂在样本公司名下只是兜底，不是决定书列明的受罚主体。" .
+
+:分支机构 a owl:ObjectProperty ;
+    rdfs:domain :主体 ;
+    rdfs:range :主体 ;
+    rdfs:comment "按名称前缀推断的隶属关系，与 :持股 区分：它不代表股权，只用于把分行的处罚归到总行名下统计。" .
 
 :事由 a owl:DatatypeProperty ;
     rdfs:domain :事件 ;

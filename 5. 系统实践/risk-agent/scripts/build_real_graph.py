@@ -41,7 +41,7 @@ def _evidence(graph, key, title, position):
     graph.set((node, RDF.type, RISK["证据"]))
     graph.set((node, RISK["文档标题"], Literal(title)))
     graph.set((node, RISK["文档位置"], Literal(position)))
-    graph.set((node, RISK["取得日期"], Literal(date.today().isoformat())))
+    graph.set((node, RISK["取得日期"], Literal(date.today().isoformat(), datatype=XSD.date)))
     return node
 
 

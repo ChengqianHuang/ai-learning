@@ -19,55 +19,90 @@ OPEN_STATES = ("执行中", "有效", "未履行完毕", "存续")
 
 
 class RepeatOffense:
-    """同一主体多次受罚：次数本身是信号，金额只是加权。"""
+    """同一主体多次受罚。
+
+    三条口径，任何一条错都会让数字失真：
+
+    1. 归属：只认决定书列明的受罚机构（:涉及主体 由映射按角色写入），
+       不按样本公司分组，否则总行和分行会被算成同一家反复受罚。
+    2. 粒度：先按决定 IRI 去重再计数。一条决定挂多个事由是常态，
+       按查询行数数会把一份决定数成多次。多受罚方共用的决定，金额不分摊。
+    3. 期间：默认累计；传入 context 时按决定日或披露日筛选，含首不含尾。
+       缺日期的记录不参与期间统计，单列份数。
+    """
 
     id = "penalty.repeat_offense"
 
-    def evaluate(self, graph):
-        rows = graph.query(
-            """
-            SELECT ?entity ?record ?date ?reason WHERE {
-                ?record a :行政处罚 ;
-                    :涉及主体 ?entity ;
-                    :事件日期 ?date ;
-                    :事由 ?reason .
-            }
-            """
-        )
-        grouped = defaultdict(list)
-        for entity, record, moment, reason in rows:
-            amount = graph.value(record, RISK["涉案金额"])
-            grouped[str(entity)].append(
-                {
-                    "record": str(record),
-                    "date": str(moment),
-                    "reason": str(reason),
-                    "amount": float(amount) if amount is not None else 0.0,
-                }
-            )
+    def evaluate(self, graph, context=None):
+        period = (context or {}).get("period") or {}
+        basis = period.get("by", "decided")
+        start, end = period.get("start"), period.get("end")
 
-        signals = []
-        for entity, items in grouped.items():
-            if len(items) < 2:
+        grouped = defaultdict(
+            lambda: {"records": [], "known": 0.0, "unknown": 0, "shared": 0, "last": None}
+        )
+        for record in graph.subjects(RDF.type, RISK["行政处罚"]):
+            entities = [str(entity) for entity in graph.objects(record, RISK["涉及主体"])]
+            if not entities:
                 continue
-            total = sum(item["amount"] for item in items)
-            severity = "高" if total >= PENALTY_HIGH else "中"
-            items.sort(key=lambda item: item["date"])
+            moment = graph.value(record, RISK["决定日期"] if basis == "decided" else RISK["披露日期"])
+            if start and end:
+                # 缺日期不参与期间统计，否则「期间内」的含义会被悄悄放宽。
+                if moment is None:
+                    continue
+                if not (start <= str(moment) < end):
+                    continue
+            amount = graph.value(record, RISK["涉案金额"])
+            value = float(amount) if amount is not None else None
+            shared = len(entities) > 1
+
+            for entity in entities:
+                slot = grouped[entity]
+                slot["records"].append(str(record))
+                if shared:
+                    # 共用决定无法拆分到各家，只计份数，不计金额。
+                    slot["shared"] += 1
+                elif value is None:
+                    slot["unknown"] += 1
+                else:
+                    slot["known"] += value
+                if moment is not None and (slot["last"] is None or str(moment) > slot["last"]):
+                    slot["last"] = str(moment)
+
+        scope = self._scope_label(period, basis)
+        signals = []
+        for entity, slot in grouped.items():
+            count = len(slot["records"])
+            if count < 2:
+                continue
+            # 金额有缺失且已知合计未达阈值时，不能断定总额低于阈值，所以按件数定级。
+            severity = "高" if slot["known"] >= PENALTY_HIGH else "中"
+            parts = [f"{scope}受行政处罚 {count} 份", f"已知罚款合计 {slot['known'] / 10_000:.0f} 万元"]
+            if slot["unknown"]:
+                parts.append(f"另有 {slot['unknown']} 份金额未知")
+            if slot["shared"]:
+                parts.append(f"{slot['shared']} 份为多主体共用、金额未分摊")
+            if slot["last"]:
+                parts.append(f"最近一份 {slot['last']}")
             signals.append(
                 Signal(
                     rule=self.id,
                     entity=entity,
                     severity=severity,
                     kind="处罚频次",
-                    message=(
-                        f"报告期内受行政处罚 {len(items)} 次，合计 "
-                        f"{total / 10_000:.0f} 万元，最近一次 {items[-1]['date']}："
-                        f"{items[-1]['reason'][:30]}"
-                    ),
-                    refs=[item["record"] for item in items],
+                    message="，".join(parts),
+                    refs=slot["records"],
                 )
             )
         return signals
+
+    @staticmethod
+    def _scope_label(period, basis):
+        start, end = period.get("start"), period.get("end")
+        if not start or not end:
+            return "当前数据集累计"
+        word = "作出的决定" if basis == "decided" else "披露的处罚"
+        return f"{start} 至 {end} 期间{word}，"
 
 
 class GuaranteeExposure:
@@ -75,7 +110,7 @@ class GuaranteeExposure:
 
     id = "guarantee.exposure"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         rows = graph.query(
             """
             SELECT ?entity ?record ?name WHERE {
@@ -115,7 +150,7 @@ class NegativeOperatingCashflow:
 
     id = "cashflow.negative_operating"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         rows = graph.query(
             """
             SELECT ?observation ?entity ?value ?period WHERE {
@@ -150,7 +185,7 @@ class OrphanVoucher:
 
     id = "cash.orphan_voucher"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         companies = list(graph.subjects(RISK["所属样本公司"], None))
         mapping = defaultdict(set)

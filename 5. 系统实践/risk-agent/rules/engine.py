@@ -26,14 +26,16 @@ class Signal:
 class Rule(Protocol):
     id: str
 
-    def evaluate(self, graph) -> list[Signal]:
+    def evaluate(self, graph, context=None) -> list[Signal]:
         ...
 
 
-def run(graph, rules, write=True):
+def run(graph, rules, write=True, context=None):
+    """context 目前只承载统计期间：{"period": {"by": "decided"|"disclosed",
+    "start": "2025-01-01", "end": "2026-01-01"}}。不传就按「当前数据集累计」。"""
     signals = []
     for rule in rules:
-        produced = rule.evaluate(graph)
+        produced = rule.evaluate(graph, context)
         for signal in produced:
             signal.rule = rule.id
         signals.extend(produced)

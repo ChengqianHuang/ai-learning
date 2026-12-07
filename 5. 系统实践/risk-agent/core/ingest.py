@@ -46,8 +46,17 @@ def _evidence_node(graph, metric):
     graph.set((node, RDF.type, RISK["证据"]))
     graph.set((node, RISK["文档标题"], Literal(f"{metric.source}·{metric.statement}")))
     graph.set((node, RISK["文档位置"], Literal(f"报告期 {metric.period} 第 {metric.row + 1} 行")))
-    graph.set((node, RISK["取得日期"], Literal(stamp)))
+    # 必须是 xsd:date，纯字符串过不了 SHACL 的 datatype 约束。
+    graph.set((node, RISK["取得日期"], Literal(stamp, datatype=XSD.date)))
     return node
+
+
+def _decimal(value):
+    """rdflib 用 Python 数值配 xsd:decimal 会生成 SHACL 判不过的字面量，
+    必须走字符串构造。金额保留两位小数足够。"""
+    from decimal import Decimal
+
+    return Literal(str(Decimal(str(value)).quantize(Decimal("0.01"))), datatype=XSD.decimal)
 
 
 def ingest_metrics(graph, company, metrics):
@@ -60,9 +69,9 @@ def ingest_metrics(graph, company, metrics):
         graph.set((node, RISK["指标主体"], subject))
         graph.set((node, RISK["观测指标"], _metric_node(graph, metric.name)))
         graph.set((node, RISK["观测范围"], scope))
-        graph.set((node, RISK["标准值"], Literal(metric.value, datatype=XSD.decimal)))
+        graph.set((node, RISK["标准值"], _decimal(metric.value)))
         graph.set((node, RISK["标准单位"], Literal("人民币元")))
-        graph.set((node, RISK["原文数值"], Literal(metric.value, datatype=XSD.decimal)))
+        graph.set((node, RISK["原文数值"], _decimal(metric.value)))
         graph.set((node, RISK["原文单位"], Literal(metric.unit)))
         graph.set((node, RISK["观察日期"], Literal(metric.period)))
         graph.set((node, RISK["报告年度"], Literal(metric.period[:4])))

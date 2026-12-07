@@ -39,7 +39,7 @@ class AmountConsistency:
     name = "凭证金额一致性"
     threshold = 0.01
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         rows = graph.query(
             """
@@ -77,7 +77,7 @@ class MissingAmount:
     id = "cash.missing_amount"
     name = "合同金额缺失"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         rows = graph.query(
             """
@@ -108,7 +108,7 @@ class CounterpartyConsistency:
     id = "cash.counterparty_consistency"
     name = "交易对手一致性"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         rows = graph.query(
             """
@@ -147,7 +147,7 @@ class UnpaidRatio:
     name = "未付货款占比"
     threshold = 0.05
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         rows = graph.query(
             """

@@ -317,7 +317,14 @@ def _dispatch(runtime, name, arguments):
     if name == "ownership_chain":
         return runtime.store.holders_chain(arguments["entity_id"], arguments.get("max_depth", 3))
     if name == "related_events":
-        return runtime.lpg.events_within(arguments["entity_id"], arguments.get("depth", 2))
+        from core.events import events_of
+
+        return events_of(
+            runtime.graph,
+            arguments["entity_id"],
+            include_related=arguments.get("depth", 1) > 0,
+            depth=max(1, arguments.get("depth", 1)),
+        )
     if name == "search_disclosure":
         return runtime.retriever.search(
             arguments["query"],

@@ -20,7 +20,7 @@ class RelatedPartyTransaction:
     id = "party.related_transaction"
     name = "关联方参与交易"
 
-    def evaluate(self, graph):
+    def evaluate(self, graph, context=None):
         signals = []
         rows = graph.query(
             """

@@ -62,6 +62,15 @@ RECORD_KINDS = {
     "PublicAuthority",
 }
 
+# 决定书里代表「受罚方」的角色词。来源用词不统一，这里收拢成一组，
+# 原词仍然保留在 :角色名称 上。
+PENALIZED_ROLES = ("被处罚人", "被处罚机构", "被处罚单位", "被告人", "被执行人")
+
+# 三组日期语义词，各自落到不同属性。语义不在组里的只写 :事件日期。
+DECIDED_ROLES = ("处罚决定日", "裁判日", "决定日", "判决日")
+DISCLOSED_ROLES = ("公司披露日", "披露日")
+EFFECTIVE_ROLES = ("生效日期", "生效日")
+
 PREDICATE_MAP = {
     "reportedShareholderOf": "披露持股",
     "nomineeHoldsSharesIn": "名义持有",
@@ -258,11 +267,11 @@ def _statement(graph, node, cache, labels):
         ("votingRights", "表决权"),
     ):
         if key in node and node[key] is not None:
-            graph.add((relation, RISK[prop], Literal(node[key], datatype=XSD.decimal)))
+            graph.add((relation, RISK[prop], _decimal(node[key])))
 
     # 披露持股的 shareholderRatio 同时写进通用口径，两种查询都能命中。
     if node.get("ownershipRatio") is not None:
-        ratio = Literal(node["ownershipRatio"], datatype=XSD.decimal)
+        ratio = _decimal(node["ownershipRatio"])
         graph.add((relation, RISK["持股比例"], ratio))
         graph.add((relation, RISK["占总股本比例"], ratio))
 
@@ -299,9 +308,15 @@ def _record(graph, node, iri, cache, kind):
     if sample:
         owner = _iri(_local(sample))
         graph.add((iri, RISK["所属样本公司"], owner))
-        # :涉及主体 的 domain 是 :事件，非事件记录写了会被 SHACL 误判。
-        if mapped in ("诉讼", "行政处罚", "执行案件"):
+        # :涉及主体 不再取样本公司。决定书列的是哪家机构受罚，就写哪家；
+        # 样本公司只是披露主体。两者混用会把总行、分行算成同一机构反复受罚。
+        # 只有「确实没有受罚方角色」时才兜底到样本公司，并标记待核。
+        has_penalized = any(
+            item.get("role") in PENALIZED_ROLES for item in (node.get("actorRole") or [])
+        )
+        if mapped in ("诉讼", "行政处罚", "执行案件") and not has_penalized:
             graph.add((iri, RISK["涉及主体"], owner))
+            graph.add((iri, RISK["归属待核"], Literal(True, datatype=XSD.boolean)))
 
     for key, prop in (
         ("recordDate", "记录日期"),
@@ -312,19 +327,27 @@ def _record(graph, node, iri, cache, kind):
             graph.add((iri, RISK[prop], _date_literal(node[key])))
 
     event_date = node.get("recordDate")
+    role = node.get("dateRole")
     if event_date and mapped in ("诉讼", "行政处罚", "执行案件"):
         literal = _date_literal(event_date)
         if literal.datatype == XSD.date:
             graph.add((iri, RISK["事件日期"], literal))
-    if node.get("dateRole"):
-        graph.add((iri, RISK["日期语义"], Literal(node["dateRole"])))
+            # 按语义落到具体属性。披露日不能当决定日用，决定日也不能推定生效日。
+            if role in DECIDED_ROLES:
+                graph.add((iri, RISK["决定日期"], literal))
+            elif role in DISCLOSED_ROLES:
+                graph.add((iri, RISK["披露日期"], literal))
+            elif role in EFFECTIVE_ROLES:
+                graph.add((iri, RISK["生效日期"], literal))
+    if role:
+        graph.add((iri, RISK["日期语义"], Literal(role)))
     if node.get("publicReference"):
         graph.add((iri, RISK["公开文号"], Literal(node["publicReference"])))
     if node.get("status") and mapped in ("诉讼", "行政处罚", "执行案件"):
         graph.add((iri, RISK["事件状态"], Literal(node["status"])))
 
     if node.get("amount") is not None:
-        amount = Literal(node["amount"], datatype=XSD.decimal)
+        amount = _decimal(node["amount"])
         graph.add((iri, RISK["金额"], amount))
         if mapped in ("诉讼", "行政处罚", "执行案件"):
             graph.add((iri, RISK["涉案金额"], amount))
@@ -350,14 +373,52 @@ def _record(graph, node, iri, cache, kind):
             elif item["role"] in ("被担保方", "被担保人"):
                 graph.add((iri, RISK["被担保人"], actor))
 
+        # 受罚主体只认「被处罚人 / 被处罚机构」这类规范角色，保留来源原词在 :角色名称。
+        # 一份决定挂多个受罚主体时各写一次，规则按决定 IRI 去重，不会重复计数。
+        if mapped in ("行政处罚", "诉讼", "执行案件") and item["role"] in PENALIZED_ROLES:
+            graph.add((iri, RISK["涉及主体"], actor))
+            graph.add((iri, RISK["归属待核"], Literal(False, datatype=XSD.boolean)))
+
     if node.get("source"):
         ev = _evidence(graph, cache, node["source"])
         if ev:
             graph.add((iri, RISK["来源"], ev))
-            if event_date and mapped in ("诉讼", "行政处罚", "执行案件"):
-                literal = _date_literal(event_date)
-                if literal.datatype == XSD.date:
-                    graph.add((iri, RISK["生效日期"], literal))
+
+
+def link_branches(graph):
+    """按名称前缀补 :分支机构 关系。
+
+    源数据只给了组织名，没有隶属字段。总行全名是分行名的前缀，这是唯一可用的信号。
+    单独一层关系，不冒充股权：报告里「公司关联处罚」靠它汇总，股权穿透仍然只看 :持股。
+    """
+    # 用显式类型而不是 :主体：后者靠 RDFS 闭包推出，序列化前图里还没有。
+    # 样本公司是 :上市公司，分公司是 :公司，两个并列类，都得算。
+    org_types = (RISK["公司"], RISK["上市公司"], RISK["主体"])
+    named = [
+        (str(graph.value(node, RISK["名称"])), node)
+        for node in graph.subjects(RISK["名称"], None)
+        if any((node, RDF.type, kind) in graph for kind in org_types)
+    ]
+    linked = 0
+    for parent_name, parent in named:
+        for child_name, child in named:
+            if child == parent or not child_name.startswith(parent_name):
+                continue
+            if len(child_name) <= len(parent_name):
+                continue
+            if (child, RISK["分支机构"], parent) in graph:
+                continue
+            graph.add((child, RISK["分支机构"], parent))
+            linked += 1
+    return linked
+
+
+def _decimal(value):
+    """rdflib 用 Python 数值配 xsd:decimal 会生成 SHACL 判不过的字面量，
+    必须走字符串构造。"""
+    from decimal import Decimal
+
+    return Literal(str(Decimal(str(value)).quantize(Decimal("0.01"))), datatype=XSD.decimal)
 
 
 def _record_link(graph, node, cache):
@@ -455,6 +516,10 @@ def main():
             convert(source, graph)
         else:
             print(f"跳过不存在的文件：{source}")
+
+    linked = link_branches(graph)
+    if linked:
+        print(f"补分支机构关系 {linked} 条")
 
     path = Path(target)
     path.parent.mkdir(parents=True, exist_ok=True)
