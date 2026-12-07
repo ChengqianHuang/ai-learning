@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from rdflib import RDF, XSD, Literal, URIRef  # noqa: E402
 
 from core.events import penalty_summary  # noqa: E402
 from core.graph_rdf import RISK  # noqa: E402
+from core.locate import locate_line, resolve, verify  # noqa: E402
 from core.ontology import load_tbox  # noqa: E402
 from rules.exposure import RepeatOffense  # noqa: E402
 
@@ -73,7 +75,33 @@ def build_graph(facts, inputs):
         graph.add((evidence, RISK["文档位置"], Literal(fact["evidence"])))
         graph.add((evidence, RISK["取得日期"], _date("2026-12-07")))
         graph.add((record, RISK["来源"], evidence))
+        # 行号从「第 4 行」里取，片段由 locate_line 从文件实际读出。
+        line = _line_of(fact["evidence"])
+        if line:
+            locate_line(graph, evidence, CASE / fact["source"], line)
     return graph
+
+
+def _line_of(text):
+    found = re.search(r"第\s*(\d+)\s*行", text or "")
+    return int(found.group(1)) if found else None
+
+
+def check_evidence(graph, facts):
+    """每条证据都要能还原到原文，且原文该行没变过。"""
+    problems = []
+    for fact in facts["facts"]:
+        evidence = RISK[f"case_evidence_{fact['id']}"]
+        if (evidence, RDF.type, RISK["证据"]) not in graph:
+            continue
+        located = resolve(graph, evidence)
+        if located is None:
+            problems.append(f"{fact['id']}: 证据没有定位")
+            continue
+        outcome = verify(graph, evidence, CASE / fact["source"])
+        if not outcome["ok"]:
+            problems.append(f"{fact['id']}: {outcome['reason']}")
+    return problems
 
 
 def _actual(graph, code):
@@ -157,7 +185,16 @@ def main():
         for problem in problems:
             print(f"    {problem}")
         failed += bool(problems)
-    print(f"\n{len(expected['scenarios'])} 个场景，{failed} 个失败")
+
+    # 证据能还原到原文，是这套结论成立的前提，单独验收一次。
+    graph = build_graph(facts, {fact["id"] for fact in facts["facts"]})
+    evidence_problems = check_evidence(graph, facts)
+    print(f"证据定位核对：{'通过' if not evidence_problems else '失败'}")
+    for problem in evidence_problems:
+        print(f"    {problem}")
+    failed += bool(evidence_problems)
+
+    print(f"\n{len(expected['scenarios'])} 个场景 + 1 次证据核对，{failed} 个失败")
     return 1 if failed else 0
 
 

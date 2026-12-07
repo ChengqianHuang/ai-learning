@@ -112,6 +112,62 @@
     rdfs:domain :证据 ;
     rdfs:range xsd:anyURI .
 
+# ---------- 文档与版本 ----------
+
+:文档 a owl:Class ;
+    rdfs:label "文档" ;
+    rdfs:comment "外部来源的一份文档。按内容哈希区分版本：同一地址内容变了就是新版本，不是覆盖。" .
+
+:来源地址 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:anyURI .
+
+:内容哈希 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "取值内容的哈希。相同即为同一版，重复抓取不该产生新版本。" .
+
+:版本号 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "同一地址从 1 递增。历史版本保留，不删除。" .
+
+:取得时间 a owl:DatatypeProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range xsd:dateTime .
+
+:前一版本 a owl:ObjectProperty ;
+    rdfs:domain :文档 ;
+    rdfs:range :文档 .
+
+:引用文档 a owl:ObjectProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range :文档 ;
+    rdfs:comment "证据指向具体版本的文档。更正后旧证据仍指向旧版本，这就是能复现历史结论的原因。" .
+
+# ---------- 定位 ----------
+
+:定位 a owl:Class ;
+    rdfs:label "定位" ;
+    rdfs:comment "证据在原文里的坐标。页码与行号至少有一个，原文片段存实际读到的文字，用于核对。" .
+
+:证据定位 a owl:ObjectProperty ;
+    rdfs:domain :证据 ;
+    rdfs:range :定位 .
+
+:页码 a owl:DatatypeProperty ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:integer .
+
+:行号 a owl:DatatypeProperty ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:integer .
+
+:原文片段 a owl:DatatypeProperty ;
+    rdfs:domain :定位 ;
+    rdfs:range xsd:string ;
+    rdfs:comment "从原文里实际读到的文字。不能手写，否则定位就成了装饰。" .
+
 :生效日期 a owl:DatatypeProperty ;
     rdfs:range xsd:date .
 
