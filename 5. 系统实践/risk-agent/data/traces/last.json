@@ -1,228 +1,108 @@
 {
-  "question": "启程汽车服务有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
-  "started": "2026-12-07T23:13:31",
-  "turns": 9,
-  "tokens": 15036,
+  "question": "示例科技有哪些风险？",
+  "started": "2026-12-07T23:19:47",
+  "turns": 8,
+  "tokens": 0,
   "tools": [
     "resolve_entity",
     "entity_profile",
-    "investigation_gaps",
-    "list_risk_signals",
+    "ownership_chain",
     "related_events",
-    "find_by_reference",
-    "read_excerpt",
-    "search_disclosure",
-    "ownership_chain"
+    "list_actions",
+    "execute_action"
   ],
-  "failed": 4,
+  "failed": 0,
   "steps": [
     {
       "turn": 1,
       "tool": "resolve_entity",
       "arguments": {
-        "keyword": "启程汽车服务有限公司"
+        "keyword": "示例科技"
       },
       "ok": true,
       "ms": 0,
       "refs": [],
-      "summary": "resolve_entity 返回 4 个字段",
+      "summary": "resolve_entity 命中检查点，未重复调用",
       "error": ""
     },
     {
       "turn": 2,
       "tool": "entity_profile",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
+        "entity_id": "http://example.org/risk#目标公司"
       },
       "ok": true,
-      "ms": 35,
+      "ms": 0,
       "refs": [],
-      "summary": "entity_profile 返回 9 个字段",
-      "error": ""
-    },
-    {
-      "turn": 2,
-      "tool": "investigation_gaps",
-      "arguments": {
-        "end": "2026-12-31",
-        "entity_id": "http://example.org/risk#case_A",
-        "start": "2020-01-01"
-      },
-      "ok": true,
-      "ms": 21,
-      "refs": [],
-      "summary": "investigation_gaps 返回 5 个字段",
+      "summary": "entity_profile 命中检查点，未重复调用",
       "error": ""
     },
     {
       "turn": 3,
-      "tool": "list_risk_signals",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 5,
-      "refs": [],
-      "summary": "list_risk_signals 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 3,
-      "tool": "related_events",
-      "arguments": {
-        "depth": 2,
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 0,
-      "refs": [],
-      "summary": "related_events 返回 1 条",
-      "error": ""
-    },
-    {
-      "turn": 3,
-      "tool": "find_by_reference",
-      "arguments": {
-        "reference": "京罚字〔2025〕057号"
-      },
-      "ok": true,
-      "ms": 3761,
-      "refs": [],
-      "summary": "find_by_reference 返回 4 个字段",
-      "error": ""
-    },
-    {
-      "turn": 4,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "1222870380",
-        "line": 98,
-        "span": 4
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：1222870380",
-      "error": "找不到原文：1222870380"
-    },
-    {
-      "turn": 4,
-      "tool": "search_disclosure",
-      "arguments": {
-        "query": "启程汽车服务有限公司 未按规定备案经营场所 处罚",
-        "top_k": 5
-      },
-      "ok": true,
-      "ms": 57,
-      "refs": [],
-      "summary": "search_disclosure 返回 5 条",
-      "error": ""
-    },
-    {
-      "turn": 5,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "1225123321",
-        "line": 99,
-        "span": 3
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：1225123321",
-      "error": "找不到原文：1225123321"
-    },
-    {
-      "turn": 5,
-      "tool": "find_by_reference",
-      "arguments": {
-        "limit": 20,
-        "reference": "启程汽车"
-      },
-      "ok": true,
-      "ms": 62,
-      "refs": [],
-      "summary": "find_by_reference 返回 4 个字段",
-      "error": ""
-    },
-    {
-      "turn": 6,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "601668_2025",
-        "line": 99,
-        "span": 5
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：601668_2025",
-      "error": "找不到原文：601668_2025"
-    },
-    {
-      "turn": 6,
-      "tool": "search_disclosure",
-      "arguments": {
-        "query": "京罚字〔2025〕057号 未按规定备案经营场所 罚款30万元",
-        "top_k": 5
-      },
-      "ok": true,
-      "ms": 54,
-      "refs": [],
-      "summary": "search_disclosure 返回 5 条",
-      "error": ""
-    },
-    {
-      "turn": 7,
       "tool": "ownership_chain",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A",
+        "entity_id": "http://example.org/risk#目标公司",
         "max_depth": 3
       },
       "ok": true,
-      "ms": 14,
+      "ms": 0,
       "refs": [],
-      "summary": "ownership_chain 返回 0 条",
+      "summary": "ownership_chain 命中检查点，未重复调用",
       "error": ""
     },
     {
-      "turn": 7,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "002594_2025",
-        "line": 24,
-        "span": 3
-      },
-      "ok": false,
-      "ms": 15,
-      "refs": [],
-      "summary": "找不到原文：002594_2025",
-      "error": "找不到原文：002594_2025"
-    },
-    {
-      "turn": 8,
+      "turn": 4,
       "tool": "related_events",
       "arguments": {
-        "depth": 3,
-        "entity_id": "http://example.org/risk#case_A"
+        "entity_id": "http://example.org/risk#目标公司",
+        "depth": 2
       },
       "ok": true,
       "ms": 0,
       "refs": [],
-      "summary": "related_events 返回 1 条",
+      "summary": "related_events 命中检查点，未重复调用",
       "error": ""
     },
     {
-      "turn": 8,
-      "tool": "find_by_reference",
+      "turn": 5,
+      "tool": "list_actions",
       "arguments": {
-        "limit": 20,
-        "reference": "京罚字"
+        "role": "analyst"
       },
       "ok": true,
-      "ms": 54,
+      "ms": 0,
       "refs": [],
-      "summary": "find_by_reference 返回 4 个字段",
+      "summary": "list_actions 命中检查点，未重复调用",
+      "error": ""
+    },
+    {
+      "turn": 6,
+      "tool": "execute_action",
+      "arguments": {
+        "action": "标记风险",
+        "target": "http://example.org/risk#目标公司",
+        "reason": "关联方被执行，报告需标注",
+        "role": "analyst"
+      },
+      "ok": true,
+      "ms": 0,
+      "refs": [],
+      "summary": "execute_action 命中检查点，未重复调用",
+      "error": ""
+    },
+    {
+      "turn": 7,
+      "tool": "execute_action",
+      "arguments": {
+        "action": "发起核查",
+        "target": "http://example.org/risk#目标公司",
+        "reason": "核实被执行案件对目标公司的影响",
+        "role": "reviewer"
+      },
+      "ok": true,
+      "ms": 0,
+      "refs": [],
+      "summary": "execute_action 命中检查点，未重复调用",
       "error": ""
     }
   ]
