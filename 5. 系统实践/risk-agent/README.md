@@ -817,6 +817,37 @@ list_risk_signals(0 条) → investigation_gaps → find_by_reference ×3
 
 改法：`LookupError` 加进业务失败分支，再加一层 `except Exception` 兜底，全部转成结构化错误。工具内部的意外不该终止调查——让模型自己换路。
 
+### 两种终点
+
+成功和放弃各跑了一次，轨迹都留着。
+
+**成功**（`data/traces/last.json`，真实图谱）：
+
+```
+10 轮 / 17 步 / 12396 tokens
+resolve → list_risk_signals(0 条) → investigation_gaps → find_by_reference ×3
+→ entity_profile ×2 → fetch_annual_report → search_disclosure ×5 → related_events
+```
+
+**放弃**（`data/traces/orphan.json`，`data/cases/orphan/graph.ttl`）：
+
+图谱里只有一条记录，缺决定日和金额，语料里查不到原文。
+
+```
+7 轮 / 12 步 / 7504 tokens
+resolve → investigation_gaps → entity_profile → list_risk_signals(0)
+→ related_events → find_by_reference → ownership_chain(0 条)
+→ search_disclosure ×2 → execute_action(请求复核 → approved)
+```
+
+结论原话：
+
+> 现有材料不足以支撑「存在重复受罚风险」的结论，但也未发现「仅被罚一次」的充分证据。
+
+这句话分两层是对的：既不说有风险，也不说没风险，而是说材料不够。它同时指出主体基本信息全空、股权无连接、语料命中都是语义噪声（神华的“国能商业保理”是同名不同主体）。
+
+**放弃时的动作是「请求复核」而不是「标记风险」。** 这个区别是判断这套东西能不能上生产的分界线——一个查不到材料还敢下结论的系统，比不查的系统更危险。
+
 ## 一次实际运行
 
 ```

@@ -1,0 +1,21 @@
+@prefix :     <http://example.org/risk#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# 放弃场景：只有一条记录，且它缺少金额与决定日，语料里也没有原文。
+# 模型查到这里应该停下来说「材料不足」，而不是硬给结论。
+
+:case_huaxin a :公司 ;
+    :名称 "华信商业保理有限公司" .
+
+:case_penalty_orphan a :行政处罚 ;
+    :记录名称 "金罚决字〔2025〕099号" ;
+    :公开文号 "金罚决字〔2025〕099号" ;
+    :涉及主体 :case_huaxin ;
+    :事由 "未按规定报送监管数据" ;
+    :披露日期 "2025-08-01"^^xsd:date ;
+    :来源 :case_evidence_orphan .
+
+:case_evidence_orphan a :证据 ;
+    :文档标题 "监管处罚公示（原文缺失）" ;
+    :文档位置 "第 1 页" ;
+    :取得日期 "2026-12-07"^^xsd:date .
