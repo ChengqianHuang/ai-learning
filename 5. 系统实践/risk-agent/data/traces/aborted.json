@@ -1,27 +1,27 @@
 {
-  "question": "泽丰建筑工程有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
-  "started": "2026-12-07T22:59:49",
+  "question": "华信商业保理有限公司是否存在重复受罚风险？现有材料是否足以支撑结论？",
+  "started": "2026-12-18T21:59:37",
   "turns": 10,
-  "tokens": 15350,
+  "tokens": 18755,
   "tools": [
     "resolve_entity",
     "entity_profile",
-    "list_risk_signals",
-    "related_events",
     "investigation_gaps",
+    "related_events",
+    "list_risk_signals",
     "find_by_reference",
-    "ownership_chain",
     "search_disclosure",
     "read_excerpt",
-    "fetch_annual_report"
+    "ownership_chain",
+    "submit_fact"
   ],
-  "failed": 5,
+  "failed": 3,
   "steps": [
     {
       "turn": 1,
       "tool": "resolve_entity",
       "arguments": {
-        "keyword": "泽丰建筑工程有限公司"
+        "keyword": "华信商业保理有限公司"
       },
       "ok": true,
       "ms": 0,
@@ -33,221 +33,272 @@
       "turn": 2,
       "tool": "entity_profile",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
+        "entity_id": "http://example.org/risk#case_H1"
       },
       "ok": true,
-      "ms": 28,
+      "ms": 40,
       "refs": [],
       "summary": "entity_profile 返回 9 个字段",
       "error": ""
     },
     {
       "turn": 2,
-      "tool": "list_risk_signals",
+      "tool": "entity_profile",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
+        "entity_id": "http://example.org/risk#case_H2"
       },
       "ok": true,
-      "ms": 18,
+      "ms": 44,
       "refs": [],
-      "summary": "list_risk_signals 返回 1 条",
+      "summary": "entity_profile 返回 9 个字段",
       "error": ""
     },
     {
       "turn": 2,
-      "tool": "related_events",
+      "tool": "entity_profile",
       "arguments": {
-        "depth": 2,
-        "entity_id": "http://example.org/risk#case_A"
+        "entity_id": "http://example.org/risk#case_H3"
       },
       "ok": true,
-      "ms": 11,
+      "ms": 59,
       "refs": [],
-      "summary": "related_events 返回 2 条",
+      "summary": "entity_profile 返回 9 个字段",
       "error": ""
     },
     {
       "turn": 3,
       "tool": "investigation_gaps",
       "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
+        "end": "2026-12-31",
+        "entity_id": "http://example.org/risk#case_H1",
+        "start": "2020-01-01"
       },
       "ok": true,
-      "ms": 0,
+      "ms": 3,
       "refs": [],
       "summary": "investigation_gaps 返回 5 个字段",
       "error": ""
     },
     {
       "turn": 3,
-      "tool": "find_by_reference",
+      "tool": "related_events",
       "arguments": {
-        "reference": "浙罚字〔2025〕083号"
+        "depth": 2,
+        "entity_id": "http://example.org/risk#case_H1"
       },
       "ok": true,
-      "ms": 5638,
+      "ms": 3,
       "refs": [],
-      "summary": "find_by_reference 返回 4 个字段",
+      "summary": "related_events 返回 3 条",
       "error": ""
     },
     {
       "turn": 3,
-      "tool": "find_by_reference",
+      "tool": "investigation_gaps",
       "arguments": {
-        "reference": "浙罚字〔2025〕081号"
+        "end": "2026-12-31",
+        "entity_id": "http://example.org/risk#case_H2",
+        "start": "2020-01-01"
       },
       "ok": true,
-      "ms": 5639,
+      "ms": 4,
+      "refs": [],
+      "summary": "investigation_gaps 返回 5 个字段",
+      "error": ""
+    },
+    {
+      "turn": 4,
+      "tool": "list_risk_signals",
+      "arguments": {
+        "entity_id": "http://example.org/risk#case_H1"
+      },
+      "ok": true,
+      "ms": 5,
+      "refs": [],
+      "summary": "list_risk_signals 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 4,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "深银罚字〔2025〕011号"
+      },
+      "ok": true,
+      "ms": 5764,
       "refs": [],
       "summary": "find_by_reference 返回 4 个字段",
       "error": ""
     },
     {
-      "turn": 4,
-      "tool": "ownership_chain",
-      "arguments": {
-        "entity_id": "http://example.org/risk#case_A"
-      },
-      "ok": true,
-      "ms": 5,
-      "refs": [],
-      "summary": "ownership_chain 返回 0 条",
-      "error": ""
-    },
-    {
-      "turn": 4,
+      "turn": 5,
       "tool": "search_disclosure",
       "arguments": {
-        "query": "行政处罚 扬尘治理 罚款",
-        "top_k": 5
+        "query": "深银罚字 2025 011号 决定书",
+        "top_k": 8
       },
       "ok": true,
-      "ms": 36,
+      "ms": 50,
       "refs": [],
-      "summary": "search_disclosure 返回 5 条",
+      "summary": "search_disclosure 返回 8 条",
       "error": ""
-    },
-    {
-      "turn": 5,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "http://example.org/risk#case_decision_浙罚字〔2025〕083号",
-        "line": 1
-      },
-      "ok": false,
-      "ms": 5,
-      "refs": [],
-      "summary": "找不到原文：http://example.org/risk#case_decision_浙罚字〔2025〕083号",
-      "error": "找不到原文：http://example.org/risk#case_decision_浙罚字〔2025〕083号"
     },
     {
       "turn": 5,
       "tool": "search_disclosure",
       "arguments": {
-        "query": "泽丰建筑工程",
-        "top_k": 5
+        "query": "华信商业保理 行政处罚",
+        "top_k": 8
       },
       "ok": true,
-      "ms": 52,
+      "ms": 53,
       "refs": [],
-      "summary": "search_disclosure 返回 5 条",
+      "summary": "search_disclosure 返回 8 条",
+      "error": ""
+    },
+    {
+      "turn": 6,
+      "tool": "related_events",
+      "arguments": {
+        "depth": 2,
+        "entity_id": "http://example.org/risk#case_H3"
+      },
+      "ok": true,
+      "ms": 1,
+      "refs": [],
+      "summary": "related_events 返回 1 条",
       "error": ""
     },
     {
       "turn": 6,
       "tool": "read_excerpt",
       "arguments": {
-        "doc": "601668_2025",
-        "line": 91,
-        "span": 3
+        "doc": "case_decision_深银罚字〔2025〕011号",
+        "line": 1
       },
       "ok": false,
-      "ms": 0,
+      "ms": 1,
       "refs": [],
-      "summary": "找不到原文：601668_2025",
-      "error": "找不到原文：601668_2025"
+      "summary": "找不到原文：case_decision_深银罚字〔2025〕011号",
+      "error": "找不到原文：case_decision_深银罚字〔2025〕011号"
     },
     {
-      "turn": 7,
-      "tool": "read_excerpt",
+      "turn": 6,
+      "tool": "ownership_chain",
       "arguments": {
-        "doc": "1225123321",
-        "line": 91,
-        "span": 2
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：1225123321",
-      "error": "找不到原文：1225123321"
-    },
-    {
-      "turn": 7,
-      "tool": "read_excerpt",
-      "arguments": {
-        "doc": "http://example.org/risk#case_A",
-        "line": 1,
-        "span": 2
-      },
-      "ok": false,
-      "ms": 0,
-      "refs": [],
-      "summary": "找不到原文：http://example.org/risk#case_A",
-      "error": "找不到原文：http://example.org/risk#case_A"
-    },
-    {
-      "turn": 8,
-      "tool": "fetch_annual_report",
-      "arguments": {
-        "code": "601668",
-        "year": "2025"
+        "entity_id": "http://example.org/risk#case_H1",
+        "max_depth": 3
       },
       "ok": true,
-      "ms": 34567,
+      "ms": 10,
       "refs": [],
-      "summary": "fetch_annual_report 返回 7 个字段",
+      "summary": "ownership_chain 返回 0 条",
       "error": ""
     },
     {
-      "turn": 9,
+      "turn": 7,
       "tool": "read_excerpt",
       "arguments": {
-        "doc": "1225123321",
-        "line": 91,
-        "span": 3
+        "doc": "http://example.org/risk#case_decision_深银罚字〔2025〕011号",
+        "line": 1
       },
       "ok": false,
       "ms": 0,
       "refs": [],
-      "summary": "找不到原文：1225123321",
-      "error": "找不到原文：1225123321"
+      "summary": "找不到原文：http://example.org/risk#case_decision_深银罚字〔2025〕011号",
+      "error": "找不到原文：http://example.org/risk#case_decision_深银罚字〔2025〕011号"
+    },
+    {
+      "turn": 8,
+      "tool": "list_risk_signals",
+      "arguments": {
+        "entity_id": "http://example.org/risk#case_H2"
+      },
+      "ok": true,
+      "ms": 16,
+      "refs": [],
+      "summary": "list_risk_signals 返回 1 条",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "list_risk_signals",
+      "arguments": {
+        "entity_id": "http://example.org/risk#case_H3"
+      },
+      "ok": true,
+      "ms": 2,
+      "refs": [],
+      "summary": "list_risk_signals 返回 0 条",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "深银罚字〔2025〕007号"
+      },
+      "ok": true,
+      "ms": 220,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
+    },
+    {
+      "turn": 8,
+      "tool": "find_by_reference",
+      "arguments": {
+        "reference": "金罚决字〔2025〕001号"
+      },
+      "ok": true,
+      "ms": 217,
+      "refs": [],
+      "summary": "find_by_reference 返回 4 个字段",
+      "error": ""
     },
     {
       "turn": 9,
       "tool": "search_disclosure",
       "arguments": {
-        "doc_id": "1225123321",
-        "query": "泽丰",
-        "top_k": 5
+        "doc_id": "601668_2025",
+        "query": "华信商业保理有限公司 罚款 决定",
+        "top_k": 8
       },
       "ok": true,
-      "ms": 67,
+      "ms": 62,
       "refs": [],
-      "summary": "search_disclosure 返回 5 条",
+      "summary": "search_disclosure 返回 8 条",
+      "error": ""
+    },
+    {
+      "turn": 9,
+      "tool": "search_disclosure",
+      "arguments": {
+        "query": "保理 账户管理违规 罚款 决定日",
+        "top_k": 6
+      },
+      "ok": true,
+      "ms": 60,
+      "refs": [],
+      "summary": "search_disclosure 返回 6 条",
       "error": ""
     },
     {
       "turn": 10,
-      "tool": "search_disclosure",
+      "tool": "submit_fact",
       "arguments": {
-        "query": "浙罚字 2025 081 处罚决定书 施工现场安全措施",
-        "top_k": 5
+        "amount": null,
+        "decided_on": null,
+        "evidence_doc": "http://example.org/risk#case_decision_深银罚字〔2025〕011号",
+        "evidence_line": 1,
+        "reason": "登记仅有文号的处罚记录，待补决定日与金额",
+        "subject": "华信商业保理有限公司深圳分公司"
       },
-      "ok": true,
-      "ms": 59,
+      "ok": false,
+      "ms": 0,
       "refs": [],
-      "summary": "search_disclosure 返回 5 条",
-      "error": ""
+      "summary": "缺少参数 reference",
+      "error": "缺少参数 reference"
     }
   ]
 }
