@@ -34,12 +34,49 @@ SYSTEM = (
 )
 
 
-def minimax_reply(messages):
+DEFAULT_MODEL = "MiniMax-M3.1-Flash"
+MINIMAX_BASE = "https://api.minimax.cn"
+
+
+def _api_key():
     api_key = os.environ.get("MINIMAX_API_KEY", "").strip()
     if not api_key:
         raise ValueError("真实模型模式需要环境变量 MINIMAX_API_KEY")
+    return api_key
+
+
+def list_minimax_models(timeout=20):
+    """读 MiniMax 的模型列表接口（Anthropic 兼容端点）。
+
+    返回 [{"id": ..., "display_name": ..., "created_at": ...}]，按接口返回顺序。
+    平台新增或下线模型时页面自动跟上，不用改代码。
+    """
+    request = Request(
+        f"{MINIMAX_BASE}/anthropic/v1/models",
+        headers={"x-api-key": _api_key(), "anthropic-version": "2023-06-01"},
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            body = json.load(response)
+    except HTTPError as error:
+        raise RuntimeError(f"MiniMax 模型列表返回 HTTP {error.code}") from None
+    except (URLError, TimeoutError):
+        raise RuntimeError("MiniMax 模型列表接口连接失败或超时") from None
+    return [
+        {
+            "id": str(item.get("id") or ""),
+            "display_name": str(item.get("display_name") or item.get("id") or ""),
+            "created_at": str(item.get("created_at") or ""),
+        }
+        for item in (body.get("data") or [])
+        if item.get("id")
+    ]
+
+
+def minimax_reply(messages, model=None):
+    api_key = _api_key()
     payload = {
-        "model": os.getenv("MINIMAX_MODEL", "MiniMax-M3.1-Flash"),
+        "model": (model or os.getenv("MINIMAX_MODEL", DEFAULT_MODEL)).strip(),
         "max_tokens": 4096,
         "output_config": {"effort": "low"},
         "system": SYSTEM,
@@ -47,7 +84,7 @@ def minimax_reply(messages):
         "messages": messages,
     }
     request = Request(
-        "https://api.minimax.cn/anthropic/v1/messages",
+        f"{MINIMAX_BASE}/anthropic/v1/messages",
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json", "anthropic-version": "2023-06-01"},
     )

@@ -177,6 +177,11 @@ tailwind.config = {
       <div class="flex-1 min-w-0 flex flex-col">
         <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
         <div class="border-t border-line bg-ink-900/60 p-3">
+          <div class="mb-2 flex items-center gap-2">
+            <span class="text-[11px] text-slate-500">模型</span>
+            <select id="modelSelect" class="rounded-md border border-line bg-ink-800 px-2 py-1 text-[11px] text-slate-300 outline-none focus:border-slate-600"></select>
+            <span id="modelHint" class="text-[10px] text-slate-600"></span>
+          </div>
           <div class="flex gap-2">
             <textarea id="chatInput" rows="2" placeholder="问一家公司有什么风险，例如：招商银行有哪些风险？"
               class="flex-1 resize-none rounded-lg border border-line bg-ink-800 px-3 py-2 text-sm text-slate-200 outline-none focus:border-slate-600"></textarea>
@@ -568,13 +573,40 @@ document.getElementById('reportCopy').addEventListener('click', async () => {
 
 
 // ---------- 对话调查 ----------
-const chat = { sessionId: null, sending: false };
+const chat = { sessionId: null, sending: false, modelsLoaded: false };
+const FALLBACK_MODELS = ['MiniMax-M4', 'MiniMax-M3.1-Flash', 'MiniMax-M3', 'DeepSeek-Flash'];
 
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+async function loadModels() {
+  if (chat.modelsLoaded) return;
+  const select = document.getElementById('modelSelect');
+  const hint = document.getElementById('modelHint');
+  let items = [];
+  let fallback = '';
+  try {
+    const data = await api('/api/models');
+    items = data.items || [];
+    fallback = data.default || '';
+  } catch (error) {
+    items = FALLBACK_MODELS.map((id) => ({ id, display_name: id }));
+    hint.textContent = '模型列表暂不可用，显示内置列表';
+  }
+  if (!items.length) {
+    items = FALLBACK_MODELS.map((id) => ({ id, display_name: id }));
+  }
+  const saved = localStorage.getItem('risk-model') || '';
+  const ids = items.map((m) => m.id);
+  const chosen = ids.includes(saved) ? saved : (ids.includes(fallback) ? fallback : items[0].id);
+  select.innerHTML = items.map((m) => `<option value="${escHtml(m.id)}"${m.id === chosen ? ' selected' : ''}>${escHtml(m.display_name || m.id)}</option>`).join('');
+  if (fallback && !hint.textContent) hint.textContent = '默认 ' + fallback;
+  chat.modelsLoaded = true;
+}
+
 async function renderChat() {
+  await loadModels();
   const { items } = await api('/api/sessions');
   const list = document.getElementById('sessionList');
   if (!items.length) {
@@ -622,7 +654,7 @@ function renderTurns(session) {
           <div class="prose max-w-none" data-answer="${t.id}"></div>
         </div>
         <details class="mt-1 text-[11px] text-slate-500">
-          <summary class="cursor-pointer">轨迹 · ${trace.turns || 0} 轮 / ${steps.length} 步 · ${t.tokens || 0} tokens · ${((t.ms || 0) / 1000).toFixed(1)}s</summary>
+          <summary class="cursor-pointer">轨迹 · ${escHtml(t.model || '未知模型')} · ${trace.turns || 0} 轮 / ${steps.length} 步 · ${t.tokens || 0} tokens · ${((t.ms || 0) / 1000).toFixed(1)}s</summary>
           <div class="mt-1 font-mono text-[10px] text-slate-500 break-all">${tools}</div>
         </details>
       </div>`;
@@ -685,7 +717,8 @@ async function sendChat() {
 
   chat.sending = true;
   document.getElementById('chatSend').disabled = true;
-  document.getElementById('chatStatus').textContent = '调查中，工具调用会逐条出现…';
+  const activeModel = document.getElementById('modelSelect').value;
+  document.getElementById('chatStatus').textContent = `${activeModel} 调查中，工具调用会逐条出现…`;
   input.value = '';
 
   const box = document.getElementById('chatMessages');
@@ -713,7 +746,7 @@ async function sendChat() {
     const res = await fetch(`/api/sessions/${chat.sessionId}/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, model: document.getElementById('modelSelect').value }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -763,6 +796,10 @@ async function sendChat() {
 
 // 绑定
 document.getElementById('newSession').addEventListener('click', () => newSession());
+document.getElementById('modelSelect').addEventListener('change', (event) => {
+  localStorage.setItem('risk-model', event.target.value);
+  document.getElementById('modelHint').textContent = '已切换为 ' + event.target.value;
+});
 document.getElementById('chatSend').addEventListener('click', () => sendChat());
 document.getElementById('chatInput').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) {

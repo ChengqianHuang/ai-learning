@@ -50,17 +50,22 @@ class SessionStore:
                 tokens INTEGER DEFAULT 0,
                 ms INTEGER DEFAULT 0,
                 evidence_json TEXT,
+                model TEXT DEFAULT '',
                 created_at TEXT NOT NULL
             );
             """
         )
         self.conn.commit()
-        # 老库升级：evidence_json 是后加的列
-        try:
-            self.conn.execute("ALTER TABLE turns ADD COLUMN evidence_json TEXT")
-            self.conn.commit()
-        except sqlite3.OperationalError:
-            pass
+        # 老库升级：evidence_json 与 model 都是后加的列
+        for statement in (
+            "ALTER TABLE turns ADD COLUMN evidence_json TEXT",
+            "ALTER TABLE turns ADD COLUMN model TEXT DEFAULT ''",
+        ):
+            try:
+                self.conn.execute(statement)
+                self.conn.commit()
+            except sqlite3.OperationalError:
+                pass
 
     def create(self, title="新调查"):
         sid = uuid.uuid4().hex[:10]
@@ -92,13 +97,13 @@ class SessionStore:
         ).fetchall()
         return {**dict(row), "turns": [dict(turn) for turn in turns]}
 
-    def add_turn(self, session_id, question, answer, trace_dict=None, tokens=0, ms=0, evidence=None):
+    def add_turn(self, session_id, question, answer, trace_dict=None, tokens=0, ms=0, evidence=None, model=''):
         """落一轮结果。这是有副作用的写入，失败就让 SSE 报错，不静默吞。"""
         stamp = _now()
         with self.lock:
             self.conn.execute(
-                "INSERT INTO turns (session_id, question, answer, trace_json, tokens, ms, evidence_json, created_at) "
-                "VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO turns (session_id, question, answer, trace_json, tokens, ms, evidence_json, model, created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
                 (
                     session_id,
                     question,
@@ -107,6 +112,7 @@ class SessionStore:
                     int(tokens or 0),
                     int(ms or 0),
                     json.dumps(evidence or {}, ensure_ascii=False),
+                    str(model or ""),
                     stamp,
                 ),
             )

@@ -5,6 +5,8 @@
 浏览器打开 http://127.0.0.1:8100
 """
 import json
+import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -23,7 +25,7 @@ from core.runtime import Runtime
 from core.sessions import SessionStore
 from core.trace import Trace
 from agents.investigator import run as investigate
-from agents.model_adapter import minimax_reply
+from agents.model_adapter import DEFAULT_MODEL, list_minimax_models, minimax_reply
 from agents.report import build as build_report
 from rules import RULES
 from rules.engine import run as run_rules
@@ -49,10 +51,42 @@ load_env()
 
 class AskRequest(BaseModel):
     question: str
+    model: str = ""
 
 
 class NewSession(BaseModel):
     title: str = "新调查"
+
+
+MODEL_PATTERN = re.compile(r"^[A-Za-z0-9._\-]{1,64}$")
+# 模型列表缓存：接口不算贵，但每次提问都拉一遍没意义。
+_model_cache = {"at": 0.0, "items": []}
+_model_lock = threading.Lock()
+
+
+def _available_models(force=False):
+    with _model_lock:
+        if not force and _model_cache["items"] and time.time() - _model_cache["at"] < 300:
+            return _model_cache["items"]
+        items = list_minimax_models()
+        _model_cache["at"] = time.time()
+        _model_cache["items"] = items
+        return items
+
+
+def _resolve_model(requested):
+    """选中的模型为空就用 .env 的默认值；填了就校验格式，能拿到列表时再校验是否存在。"""
+    chosen = (requested or os.getenv("MINIMAX_MODEL") or DEFAULT_MODEL).strip()
+    if not MODEL_PATTERN.match(chosen):
+        raise HTTPException(status_code=400, detail="模型名格式不合法")
+    try:
+        ids = {item["id"] for item in _available_models()}
+    except RuntimeError:
+        # 列表接口暂时不可用时放行，让模型调用自己报错
+        return chosen
+    if ids and chosen not in ids:
+        raise HTTPException(status_code=400, detail=f"模型不可用：{chosen}")
+    return chosen
 
 
 BASE = Path(__file__).resolve().parents[1]
@@ -171,6 +205,17 @@ def report(code: str):
     return {"markdown": result["markdown"], "stats": result["stats"]}
 
 
+@app.get("/api/models")
+def models():
+    """可选模型。来源是 MiniMax 官方模型列表接口，失败时把原因带回去。"""
+    try:
+        items = _available_models()
+    except (ValueError, RuntimeError) as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    current = os.getenv("MINIMAX_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
+    return {"items": items, "default": current}
+
+
 @app.get("/api/sessions")
 def list_sessions():
     return {"items": sessions.list()}
@@ -202,6 +247,7 @@ def ask(session_id: str, payload: AskRequest):
     question = (payload.question or "").strip()
     if not question:
         raise HTTPException(status_code=400, detail="问题不能为空")
+    chosen_model = _resolve_model(payload.model)
 
     events: Queue = Queue()
 
@@ -215,7 +261,7 @@ def ask(session_id: str, payload: AskRequest):
         try:
             answer = investigate(
                 question,
-                minimax_reply,
+                lambda messages: minimax_reply(messages, model=chosen_model),
                 runtime,
                 evidence,
                 MAX_TURNS,
@@ -227,13 +273,17 @@ def ask(session_id: str, payload: AskRequest):
                 ],
             )
             elapsed = int((time.perf_counter() - started) * 1000)
-            sessions.add_turn(session_id, question, answer, trace.to_dict(), trace.tokens, elapsed, evidence)
+            sessions.add_turn(
+                session_id, question, answer, trace.to_dict(), trace.tokens, elapsed, evidence,
+                model=chosen_model,
+            )
             put(
                 {
                     "type": "done",
                     "tokens": trace.tokens,
                     "ms": elapsed,
                     "steps": len(trace.steps),
+                    "model": chosen_model,
                     "evidence": evidence,
                 }
             )
