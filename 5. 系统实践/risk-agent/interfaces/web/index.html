@@ -48,6 +48,8 @@ tailwind.config = {
   .prose td:first-child, .prose th:first-child { white-space: nowrap; }
   .prose table th:nth-child(n+3), .prose table td:nth-child(n+3) { word-break: break-word; }
   .prose tr:hover td { background: rgba(31,42,60,.35); }
+  .ev-chip { display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 4px; background: #1f2a3c; color: #8ab4ff; font-size: 10px; vertical-align: 1px; cursor: pointer; }
+  .ev-chip:hover { background: #2a3a52; }
   .prose code { font-family: ui-monospace, monospace; font-size: 11px; color: #7ea6ff; background: rgba(79,140,255,.1); padding: 1px 5px; border-radius: 4px; }
   .prose strong { color: #e2e8f0; font-weight: 600; }
 </style>
@@ -73,6 +75,10 @@ tailwind.config = {
     </div>
 
     <nav class="px-3 py-4 space-y-1">
+      <button data-view="chat" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-ink-800">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-8 8H5l-2 2V12a8 8 0 018-8h2a8 8 0 018 8z"/></svg>
+        调查
+      </button>
       <button data-view="queue" class="nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-ink-800">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
         实体复核
@@ -113,7 +119,7 @@ tailwind.config = {
           <h1 id="pageTitle" class="text-lg font-semibold tracking-tight">实体复核</h1>
           <p id="pageHint" class="mt-1 text-xs text-slate-500">同名异写的两个 IRI 需要人工判断是否指同一主体，确认后规则才能看见完整关系。</p>
         </div>
-        <div class="flex gap-3">
+        <div id="statRow" class="flex gap-3">
           <div class="rounded-lg border border-line bg-ink-800 px-3 py-2 text-right">
             <div class="text-[11px] text-slate-500">待处理</div>
             <div id="statPending" class="text-lg font-semibold text-amber">0</div>
@@ -160,6 +166,26 @@ tailwind.config = {
         <div id="detail" class="p-6"></div>
       </section>
     </div>
+
+    <section id="chatView" class="hidden flex-1 min-h-0 flex">
+      <aside class="w-[220px] shrink-0 border-r border-line flex flex-col">
+        <div class="p-3 border-b border-line">
+          <button id="newSession" class="w-full rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-accent hover:bg-accent/20">＋ 新会话</button>
+        </div>
+        <div id="sessionList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      </aside>
+      <div class="flex-1 min-w-0 flex flex-col">
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+        <div class="border-t border-line bg-ink-900/60 p-3">
+          <div class="flex gap-2">
+            <textarea id="chatInput" rows="2" placeholder="问一家公司有什么风险，例如：招商银行有哪些风险？"
+              class="flex-1 resize-none rounded-lg border border-line bg-ink-800 px-3 py-2 text-sm text-slate-200 outline-none focus:border-slate-600"></textarea>
+            <button id="chatSend" class="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40">发送</button>
+          </div>
+          <div id="chatStatus" class="mt-1.5 text-[11px] text-slate-500">Enter 发送 · Shift+Enter 换行 · 调查调真实模型，约 20–60 秒</div>
+        </div>
+      </div>
+    </section>
 
     <section id="signalsView" class="hidden flex-1 overflow-y-auto p-6">
       <div class="max-w-4xl space-y-2" id="signalList"></div>
@@ -446,12 +472,15 @@ function showView(view) {
     node.className = `nav-item w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${active ? 'bg-ink-800 text-slate-100' : 'text-slate-400 hover:bg-ink-800'}`;
   });
   document.getElementById('queueLayout').classList.toggle('hidden', view !== 'queue');
+  document.getElementById('chatView').classList.toggle('hidden', view !== 'chat');
+  document.getElementById('statRow').classList.toggle('hidden', view !== 'queue');
   document.getElementById('signalsView').classList.toggle('hidden', view !== 'signals');
   document.getElementById('reportView').classList.toggle('hidden', view !== 'report');
   document.getElementById('actionsView').classList.toggle('hidden', view !== 'actions');
   document.getElementById('filters').classList.toggle('invisible', view !== 'queue');
 
   const titles = {
+    chat: ['调查', '问一家公司有没有风险。每轮都带上一轮上下文，工具调用和依据编号在回答下方可查。'],
     queue: ['实体复核', '同名异写的两个 IRI 需要人工判断是否指同一主体，确认后规则才能看见完整关系。'],
     signals: ['风险信号', '规则从图谱和凭证里算出来的信号，每条都能回溯到产生它的规则与依据记录。'],
     report: ['调查报告', '把信号、事件、凭证链和证据合成一份可交付的文档，每条结论都能定位到出处。'],
@@ -460,6 +489,7 @@ function showView(view) {
   document.getElementById('pageTitle').textContent = titles[view][0];
   document.getElementById('pageHint').textContent = titles[view][1];
 
+  if (view === 'chat') renderChat();
   if (view === 'signals') renderSignals();
   if (view === 'report') renderReport();
   if (view === 'actions') renderActions();
@@ -534,6 +564,211 @@ document.getElementById('reportCopy').addEventListener('click', async () => {
   if (!window.__report) return;
   await navigator.clipboard.writeText(window.__report);
   showToast('Markdown 已复制');
+});
+
+
+// ---------- 对话调查 ----------
+const chat = { sessionId: null, sending: false };
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function renderChat() {
+  const { items } = await api('/api/sessions');
+  const list = document.getElementById('sessionList');
+  if (!items.length) {
+    list.innerHTML = '<div class="px-3 py-6 text-center text-[11px] text-slate-600">还没有会话<br>点上面新建</div>';
+  } else {
+    list.innerHTML = items.map((s) => {
+      const active = s.id === chat.sessionId;
+      return `<button data-sid="${s.id}" class="w-full text-left rounded-lg px-3 py-2 text-xs ${active ? 'bg-ink-800 text-slate-100' : 'text-slate-400 hover:bg-ink-800'}">
+        <div class="truncate">${escHtml(s.title)}</div>
+        <div class="mt-0.5 text-[10px] text-slate-600">${s.turn_count} 轮 · ${escHtml(String(s.updated_at).slice(5, 16).replace('T', ' '))}</div>
+      </button>`;
+    }).join('');
+    list.querySelectorAll('button[data-sid]').forEach((b) => b.addEventListener('click', () => openSession(b.dataset.sid)));
+  }
+  if (chat.sessionId) await openSession(chat.sessionId);
+}
+
+async function openSession(id) {
+  const session = await api('/api/sessions/' + id);
+  chat.sessionId = id;
+  document.querySelectorAll('#sessionList button[data-sid]').forEach((b) => {
+    b.classList.toggle('bg-ink-800', b.dataset.sid === id);
+    b.classList.toggle('text-slate-100', b.dataset.sid === id);
+  });
+  renderTurns(session);
+}
+
+function renderTurns(session) {
+  const box = document.getElementById('chatMessages');
+  if (!session.turns.length) {
+    box.innerHTML = '<div class="py-12 text-center text-sm text-slate-500">这个会话还没有提问<br>在下面输入问题开始</div>';
+    return;
+  }
+  box.innerHTML = session.turns.map((t) => {
+    let trace = {};
+    try { trace = JSON.parse(t.trace_json || '{}'); } catch (e) {}
+    const steps = trace.steps || [];
+    const tools = steps.map((s) => escHtml(s.tool) + (s.ok ? '' : '✗')).join(' · ');
+    return `
+      <div class="flex justify-end">
+        <div class="max-w-[80%] rounded-lg border border-accent/25 bg-accent/15 px-4 py-2.5 text-sm text-slate-200">${escHtml(t.question)}</div>
+      </div>
+      <div class="max-w-[92%]">
+        <div class="rounded-lg border border-line bg-ink-800/60 px-4 py-3">
+          <div class="prose max-w-none" data-answer="${t.id}"></div>
+        </div>
+        <details class="mt-1 text-[11px] text-slate-500">
+          <summary class="cursor-pointer">轨迹 · ${trace.turns || 0} 轮 / ${steps.length} 步 · ${t.tokens || 0} tokens · ${((t.ms || 0) / 1000).toFixed(1)}s</summary>
+          <div class="mt-1 font-mono text-[10px] text-slate-500 break-all">${tools}</div>
+        </details>
+      </div>`;
+  }).join('');
+
+  session.turns.forEach((t) => {
+    let ev = {};
+    try { ev = JSON.parse(t.evidence_json || '{}'); } catch (e) {}
+    const el = box.querySelector(`[data-answer="${t.id}"]`);
+    el.innerHTML = marked.parse(t.answer || '');
+    bindEvidence(el, ev);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function bindEvidence(container, evidence) {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    if (!/\[E\d+\]/.test(node.textContent)) return;
+    const span = document.createElement('span');
+    span.innerHTML = node.textContent.replace(/\[(E\d+)\]/g, (_, r) => `<button class="ev-chip" data-ev="${r}">[${r}]</button>`);
+    node.parentNode.replaceChild(span, node);
+  });
+  container.querySelectorAll('.ev-chip').forEach((btn) => {
+    const ref = btn.dataset.ev;
+    const item = (evidence || {})[ref];
+    btn.title = item ? (item.title || '') + ' · ' + (item.position || '') : '该编号无详情';
+    btn.addEventListener('click', () => showEvidence(ref, evidence));
+  });
+}
+
+function showEvidence(ref, evidence) {
+  const item = (evidence || {})[ref];
+  if (!item) { showToast('这一轮没有保存证据详情', 'rose'); return; }
+  let text = `[${ref}] ${item.title || ''} · ${item.position || ''} · 取得 ${item.date || ''}`;
+  if (item.text) text += '\n\n' + item.text;
+  const w = window.open('', '_blank', 'width=640,height=420');
+  if (w) w.document.write('<pre style="white-space:pre-wrap;font:13px/1.7 -apple-system,Microsoft YaHei,sans-serif;padding:16px">' + escHtml(text) + '</pre>');
+}
+
+async function newSession(title) {
+  const res = await api('/api/sessions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: title || '新调查' }),
+  });
+  chat.sessionId = res.id;
+  document.getElementById('chatMessages').innerHTML = '<div class="py-12 text-center text-sm text-slate-500">这个会话还没有提问<br>在下面输入问题开始</div>';
+  await renderChat();
+}
+
+async function sendChat() {
+  if (chat.sending) return;
+  const input = document.getElementById('chatInput');
+  const question = input.value.trim();
+  if (!question) return;
+  if (!chat.sessionId) await newSession(question.slice(0, 16));
+
+  chat.sending = true;
+  document.getElementById('chatSend').disabled = true;
+  document.getElementById('chatStatus').textContent = '调查中，工具调用会逐条出现…';
+  input.value = '';
+
+  const box = document.getElementById('chatMessages');
+  if (box.querySelector('.py-12')) box.innerHTML = '';
+  const user = document.createElement('div');
+  user.className = 'flex justify-end';
+  user.innerHTML = `<div class="max-w-[80%] rounded-lg border border-accent/25 bg-accent/15 px-4 py-2.5 text-sm text-slate-200">${escHtml(question)}</div>`;
+  box.appendChild(user);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'flex justify-start';
+  wrap.innerHTML = `<div class="max-w-[92%] rounded-lg border border-line bg-ink-800/60 px-4 py-3">
+      <div class="chat-progress text-[11px] text-slate-500 space-y-0.5"></div>
+      <div class="chat-answer prose max-w-none hidden"></div>
+    </div>`;
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+
+  const progress = wrap.querySelector('.chat-progress');
+  const answerEl = wrap.querySelector('.chat-answer');
+  const evidence = {};
+  const seen = [];
+
+  try {
+    const res = await fetch(`/api/sessions/${chat.sessionId}/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || ('HTTP ' + res.status));
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf('\n\n')) >= 0) {
+        const frame = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        if (!frame.startsWith('data:')) continue;
+        const ev = JSON.parse(frame.slice(5).trim());
+        if (ev.type === 'turn') {
+          document.getElementById('chatStatus').textContent = `第 ${ev.n} 轮 · ${ev.tokens || 0} tokens`;
+        } else if (ev.type === 'tools') {
+          (ev.items || []).forEach((it) => seen.push(it));
+          progress.innerHTML = seen.map((it) => `<div>· ${escHtml(it.tool)} ${it.ok ? '✓' : '✗'}</div>`).join('');
+          box.scrollTop = box.scrollHeight;
+        } else if (ev.type === 'answer') {
+          answerEl.classList.remove('hidden');
+          answerEl.innerHTML = marked.parse(ev.text || '');
+        } else if (ev.type === 'done') {
+          Object.assign(evidence, ev.evidence || {});
+          answerEl.classList.remove('hidden');
+          bindEvidence(answerEl, evidence);
+        } else if (ev.type === 'error') {
+          throw new Error(ev.message);
+        }
+      }
+    }
+  } catch (error) {
+    answerEl.classList.remove('hidden');
+    answerEl.innerHTML = `<div class="text-sm text-rose">调查失败：${escHtml(error.message)}</div>`;
+  } finally {
+    chat.sending = false;
+    document.getElementById('chatSend').disabled = false;
+    document.getElementById('chatStatus').textContent = 'Enter 发送 · Shift+Enter 换行 · 调查调真实模型，约 20–60 秒';
+  }
+  await renderChat();
+}
+
+// 绑定
+document.getElementById('newSession').addEventListener('click', () => newSession());
+document.getElementById('chatSend').addEventListener('click', () => sendChat());
+document.getElementById('chatInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendChat();
+  }
 });
 
 setSeg('pending');

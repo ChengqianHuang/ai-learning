@@ -140,14 +140,51 @@ def _missing_refs(answer, evidence):
     return [ref for ref in refs if ref not in evidence]
 
 
-def run(question, reply, runtime, evidence, max_turns, trace=None, store=None, task_id=None):
+def _merge_history(question, history):
+    """多轮上下文只带最近两轮的问与答摘要，不重放整个对话。
+
+    证据编号每轮重新分配，历史答案里的编号对当前轮没有意义，所以提示里
+    明说不要复用。
+    """
+    if not history:
+        return question
+    lines = ["此前对话（仅供参考，不要引用其中的证据编号）："]
+    for item in history[-2:]:
+        lines.append(f"问：{str(item.get('question', ''))[:200]}")
+        lines.append(f"答：{str(item.get('answer', ''))[:260]}")
+    lines.append(f"当前问题：{question}")
+    return "\n".join(lines)
+
+
+def _emit(on_event, event):
+    if on_event is None:
+        return
+    try:
+        on_event(event)
+    except Exception:
+        # 推送失败不该打断调查
+        pass
+
+
+def run(
+    question,
+    reply,
+    runtime,
+    evidence,
+    max_turns,
+    trace=None,
+    store=None,
+    task_id=None,
+    on_event=None,
+    history=None,
+):
     if trace is None:
         from core.trace import Trace
 
         trace = Trace(question=question)
     trace.turns = 0
     trace.tokens = 0
-    messages = [{"role": "user", "content": question}]
+    messages = [{"role": "user", "content": _merge_history(question, history)}]
     call_ids = set()
     healed = False
     tool_healed = False
@@ -161,6 +198,7 @@ def run(question, reply, runtime, evidence, max_turns, trace=None, store=None, t
         trace.turns = turn
         trace.tokens = used
         print(f"第 {turn} 轮  stop_reason={reason}  tokens={used}/{TOKEN_BUDGET}")
+        _emit(on_event, {"type": "turn", "n": turn, "tokens": used})
         if used > TOKEN_BUDGET:
             raise RuntimeError(f"token 预算 {TOKEN_BUDGET} 已耗尽（用了 {used}），中止")
         if not isinstance(blocks, list):
@@ -188,6 +226,7 @@ def run(question, reply, runtime, evidence, max_turns, trace=None, store=None, t
                 )
                 continue
             trace.finished = True
+            _emit(on_event, {"type": "answer", "text": text})
             return text
         if reason != "tool_use" or not calls:
             raise RuntimeError(f"响应异常，stop_reason={reason}")
@@ -216,6 +255,20 @@ def run(question, reply, runtime, evidence, max_turns, trace=None, store=None, t
                 }
             ]
         messages.append({"role": "user", "content": content})
+        _emit(
+            on_event,
+            {
+                "type": "tools",
+                "n": turn,
+                "items": [
+                    {
+                        "tool": call.get("name"),
+                        "ok": not result["is_error"],
+                    }
+                    for call, result in zip(calls, results)
+                ],
+            },
+        )
     raise RuntimeError(f"达到轮数上限 {max_turns}，仍未生成报告")
 
 

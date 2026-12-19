@@ -1,20 +1,29 @@
-"""复核工作台 HTTP 服务。
+"""风险调查工作台 HTTP 服务。
 
 启动：
     .venv/bin/python -m interfaces.api
 浏览器打开 http://127.0.0.1:8100
 """
+import json
+import threading
+import time
 from pathlib import Path
+from queue import Queue
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from rdflib import Namespace, URIRef
 
 from core import alignment
 from core.alignment import apply_merges
+from core.env import load_env
 from core.runtime import Runtime
+from core.sessions import SessionStore
+from core.trace import Trace
+from agents.investigator import run as investigate
+from agents.model_adapter import minimax_reply
 from agents.report import build as build_report
 from rules import RULES
 from rules.engine import run as run_rules
@@ -32,13 +41,28 @@ class ActionProposal(BaseModel):
     reason: str
     role: str = "reviewer"
 
+MAX_TURNS = 14
+
+# 模型 key 在 .env 里；CLI 加载了，HTTP 服务也要加载。
+load_env()
+
+
+class AskRequest(BaseModel):
+    question: str
+
+
+class NewSession(BaseModel):
+    title: str = "新调查"
+
+
 BASE = Path(__file__).resolve().parents[1]
 DATA = BASE / "data/cninfo/2025/graph.ttl"
 WEB = BASE / "interfaces" / "web"
 RISK = Namespace("http://example.org/risk#")
 
-app = FastAPI(title="企业风险情报 · 复核工作台", version="0.1.0")
+app = FastAPI(title="企业风险情报 · 复核工作台", version="0.2.0")
 runtime = Runtime([DATA])
+sessions = SessionStore()
 
 
 def _company_name(company_iri):
@@ -145,6 +169,89 @@ def report(code: str):
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     return {"markdown": result["markdown"], "stats": result["stats"]}
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    return {"items": sessions.list()}
+
+
+@app.post("/api/sessions")
+def create_session(payload: NewSession):
+    session_id = sessions.create(payload.title)
+    return {"id": session_id, "title": payload.title}
+
+
+@app.get("/api/sessions/{session_id}")
+def get_session(session_id: str):
+    found = sessions.get(session_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    return found
+
+
+@app.post("/api/sessions/{session_id}/ask")
+def ask(session_id: str, payload: AskRequest):
+    """一轮调查，SSE 推送。事件：turn / tools / answer / done / error。
+
+    模型调用是非流式的（整包返回），所以推的是事件级不是逐字。
+    """
+    session = sessions.get(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    question = (payload.question or "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="问题不能为空")
+
+    events: Queue = Queue()
+
+    def put(event):
+        events.put(event)
+
+    def work():
+        started = time.perf_counter()
+        evidence = {}
+        trace = Trace(question=question)
+        try:
+            answer = investigate(
+                question,
+                minimax_reply,
+                runtime,
+                evidence,
+                MAX_TURNS,
+                trace,
+                on_event=put,
+                history=[
+                    {"question": item["question"], "answer": item["answer"]}
+                    for item in session["turns"]
+                ],
+            )
+            elapsed = int((time.perf_counter() - started) * 1000)
+            sessions.add_turn(session_id, question, answer, trace.to_dict(), trace.tokens, elapsed, evidence)
+            put(
+                {
+                    "type": "done",
+                    "tokens": trace.tokens,
+                    "ms": elapsed,
+                    "steps": len(trace.steps),
+                    "evidence": evidence,
+                }
+            )
+        except Exception as error:  # 包括缺 key、模型超时、调查中止
+            put({"type": "error", "message": f"{type(error).__name__}: {error}"})
+        finally:
+            events.put(None)
+
+    threading.Thread(target=work, daemon=True).start()
+
+    def stream():
+        while True:
+            event = events.get()
+            if event is None:
+                break
+            yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
 
 
 @app.get("/")

@@ -13,3 +13,22 @@
 {"ts": "2026-12-07T23:08:14", "query": "商业保理", "candidates": [{"id": "http://example.org/risk#case_huaxin", "name": "华信商业保理有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
 {"ts": "2026-12-07T23:09:05", "query": "启程汽车", "candidates": [{"id": "http://example.org/risk#case_A", "name": "启程汽车服务有限公司", "code": null, "score": 0.8, "match": "相似度"}]}
 {"ts": "2026-12-18T22:03:27", "query": "瑞和", "candidates": []}
+{"ts": "2026-12-19T10:03:45", "query": "华信商业保理有限公司", "candidates": []}
+{"ts": "2026-12-19T10:03:46", "query": "华信商业保理", "candidates": []}
+{"ts": "2026-12-19T10:03:46", "query": "华信保理", "candidates": []}
+{"ts": "2026-12-19T10:03:48", "query": "华信", "candidates": []}
+{"ts": "2026-12-19T10:03:48", "query": "商业保理", "candidates": []}
+{"ts": "2026-12-19T10:03:49", "query": "保理", "candidates": []}
+{"ts": "2026-12-19T10:03:49", "query": "华信商业保理有限公司(北京)", "candidates": []}
+{"ts": "2026-12-19T10:03:52", "query": "中国工商银行", "candidates": [{"id": "http://example.org/risk#node_N0124", "name": "商业银行", "code": null, "score": 0.6, "match": "相似度"}, {"id": "http://example.org/risk#node_C06", "name": "招商银行股份有限公司", "code": "9144030010001686XA", "score": 0.6, "match": "相似度"}]}
+{"ts": "2026-12-19T10:03:52", "query": "华信永道", "candidates": []}
+{"ts": "2026-12-19T10:03:54", "query": "华信商业保理有限责任公司", "candidates": []}
+{"ts": "2026-12-19T10:03:54", "query": "华信商业保理有限公司", "candidates": []}
+{"ts": "2026-12-19T10:03:56", "query": "华信股份", "candidates": []}
+{"ts": "2026-12-19T10:03:56", "query": "华信国际", "candidates": []}
+{"ts": "2026-12-19T10:03:56", "query": "华信集团", "candidates": []}
+{"ts": "2026-12-19T10:04:09", "query": "华信商业", "candidates": []}
+{"ts": "2026-12-19T10:04:09", "query": "华鑫商业保理", "candidates": []}
+{"ts": "2026-12-19T10:04:09", "query": "商业保理有限公司", "candidates": []}
+{"ts": "2026-12-19T10:04:11", "query": "深圳市华信商业保理有限公司", "candidates": []}
+{"ts": "2026-12-19T10:04:30", "query": "node_S004", "candidates": []}
