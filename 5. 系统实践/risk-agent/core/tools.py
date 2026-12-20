@@ -217,6 +217,19 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "web_search",
+        "description": "联网搜索公开网页（360 搜索，Playwright 驱动本机 Chrome）。图谱和年报里查不到的主体或线索用它，例如未上市企业、监管处罚公示、新闻。返回标题、链接、摘要，每条带证据编号。网页摘要只是待核线索，不能单凭摘要认定处罚事实；结论仍需原文或图谱依据，否则判材料不足并列未验证事项。约 2-4 秒一次。",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "minLength": 2, "maxLength": 80},
+                "count": {"type": "integer", "minimum": 1, "maximum": 10, "default": 6},
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -570,6 +583,33 @@ def _dispatch(runtime, name, arguments):
             "period": metrics[0].period,
             "count": len(metrics),
             "metrics": [metric.as_dict() for metric in metrics],
+        }
+    if name == "web_search":
+        from datetime import date
+
+        from sources.web import search_web
+
+        query = arguments["query"].strip()
+        hits = search_web(query, arguments.get("count", 6))
+        today = date.today().isoformat()
+        return {
+            "query": query,
+            "engine": "so360",
+            "count": len(hits),
+            "hits": [
+                {
+                    **hit,
+                    "evidence": [
+                        {
+                            "title": f"网页搜索·{hit['site']}",
+                            "position": hit["url"],
+                            "date": today,
+                            "text": hit["snippet"][:160],
+                        }
+                    ],
+                }
+                for hit in hits
+            ],
         }
     if name == "check_action_status":
         status = runtime.actions.status(arguments["ticket"])
